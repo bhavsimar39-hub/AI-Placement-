@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI Placement Platform - Your Career Success Partner</title>
+
+<!-- GOOGLE FONTS -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+        background: linear-gradient(135deg, #0f1419 0%, #1a2332 50%, #2c3e50 100%);
+        background-size: 400% 400%;
+        animation: gradientBG 15s ease infinite;
+        color: white;
+        overflow-x: hidden;
+        position: relative;
+    }
+
+    /* Animated background gradient */
+    @keyframes gradientBG {
+        0% { background-position: 0 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0 50%; }
+    }
+
+    /* Floating particles effect */
+    body::before {
+        content: '';
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: 
+            radial-gradient(circle at 20% 30%, rgba(0, 212, 255, 0.15) 0%, transparent 50%),
+            radial-gradient(circle at 80% 70%, rgba(0, 102, 255, 0.15) 0%, transparent 50%);
+        pointer-events: none;
+        z-index: 0;
+    }
+
+    /* NAVBAR */
+    .navbar {
+        display: flex;
+        justify-content: space-between;
+        padding: 25px 80px;
+        align-items: center;
+        backdrop-filter: blur(20px);
+        background: rgba(255, 255, 255, 0.05);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        position: relative;
+        z-index: 100;
+        animation: slideDown 0.6s ease-out;
+    }
+
+    @keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .nav-title {
+        font-size: 26px;
+        font-weight: 800;
+        background: linear-gradient(135deg, #00d4ff 0%, #ffffff 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        letter-spacing: -0.5px;
+    }
+
+    .nav-buttons {
+        display: flex;
+        gap: 15px;
+    }
+
+    .nav-buttons button {
+        padding: 12px 28px;
+        font-size: 15px;
+        border-radius: 12px;
+        border: none;
+        cursor: pointer;
+        font-weight: 600;
+        font-family: inherit;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .nav-buttons button:first-child {
+        background: rgba(255, 255, 255, 0.1);
+        color: #fff;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .nav-buttons button:first-child:hover {
+        background: rgba(255, 255, 255, 0.2);
+        transform: translateY(-2px);
+        border-color: rgba(255, 255, 255, 0.3);
+    }
+
+    .nav-buttons button:last-child {
+        background: linear-gradient(135deg, #00d4ff 0%, #0066ff 100%);
+        color: white;
+        box-shadow: 0 4px 15px rgba(0, 102, 255, 0.4);
+    }
+
+    .nav-buttons button:last-child:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(0, 102, 255, 0.5);
+    }
+
+    /* HERO SECTION */
+    .hero {
+        text-align: center;
+        margin-top: 100px;
+        padding: 0 20px;
+        position: relative;
+        z-index: 10;
+    }
+
+    .hero h1 {
+        font-size: 72px;
+        font-weight: 900;
+        margin-bottom: 25px;
+        line-height: 1.1;
+        animation: fadeInUp 1s ease forwards;
+        background: linear-gradient(135deg, #ffffff 0%, #b8c5d6 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        letter-spacing: -2px;
+    }
+
+    @keyframes fadeInUp {
+        0% { 
+            opacity: 0; 
+            transform: translateY(30px); 
+        }
+        100% { 
+            opacity: 1; 
+            transform: translateY(0); 
+        }
+    }
+
+    .hero-sub {
+        font-size: 20px;
+        margin-bottom: 50px;
+        opacity: 0.85;
+        font-weight: 400;
+        animation: fadeInUp 1s ease 0.2s forwards;
+        opacity: 0;
+        animation-fill-mode: forwards;
+        color: #b8c5d6;
+    }
+
+    .features {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        justify-content: center;
+        margin: 60px auto 0;
+        gap: 30px;
+        max-width: 1200px;
+        padding: 0 40px;
+        animation: fadeInUp 1s ease 0.4s forwards;
+        opacity: 0;
+        animation-fill-mode: forwards;
+    }
+
+    .feature-box {
+        background: rgba(255, 255, 255, 0.08);
+        padding: 35px 28px;
+        border-radius: 20px;
+        text-align: center;
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .feature-box::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, #00d4ff 0%, #0066ff 100%);
+        transform: scaleX(0);
+        transition: transform 0.4s ease;
+    }
+
+    .feature-box:hover {
+        transform: translateY(-10px);
+        background: rgba(255, 255, 255, 0.12);
+        border-color: rgba(0, 212, 255, 0.3);
+        box-shadow: 0 15px 40px rgba(0, 212, 255, 0.2);
+    }
+
+    .feature-box:hover::before {
+        transform: scaleX(1);
+    }
+
+    .feature-icon {
+        width: 70px;
+        height: 70px;
+        margin: 0 auto 20px;
+        background: linear-gradient(135deg, #00d4ff 0%, #0066ff 100%);
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 32px;
+        box-shadow: 0 8px 20px rgba(0, 102, 255, 0.3);
+        transition: transform 0.3s ease;
+    }
+
+    .feature-box:hover .feature-icon {
+        transform: scale(1.1) rotate(5deg);
+    }
+
+    .feature-box img {
+        width: 50px;
+        margin-bottom: 20px;
+        filter: brightness(0) invert(1);
+        transition: transform 0.3s ease;
+    }
+
+    .feature-box:hover img {
+        transform: scale(1.1);
+    }
+
+    .feature-box h3 {
+        font-size: 20px;
+        margin-bottom: 12px;
+        font-weight: 700;
+        color: #ffffff;
+    }
+
+    .feature-box p {
+        font-size: 14px;
+        line-height: 1.6;
+        color: #b8c5d6;
+        font-weight: 400;
+    }
+
+    /* CTA BUTTON */
+    .cta-btn {
+        margin-top: 70px;
+        padding: 18px 50px;
+        background: linear-gradient(135deg, #00d4ff 0%, #0066ff 100%);
+        color: white;
+        border-radius: 14px;
+        font-size: 18px;
+        font-weight: 700;
+        border: none;
+        cursor: pointer;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 8px 25px rgba(0, 102, 255, 0.4);
+        font-family: inherit;
+        animation: fadeInUp 1s ease 0.6s forwards;
+        opacity: 0;
+        animation-fill-mode: forwards;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .cta-btn::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+        transition: left 0.5s ease;
+    }
+
+    .cta-btn:hover::before {
+        left: 100%;
+    }
+
+    .cta-btn:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 35px rgba(0, 102, 255, 0.5);
+    }
+
+    .cta-btn:active {
+        transform: translateY(-2px);
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .navbar {
+            padding: 20px 30px;
+        }
+
+        .hero h1 {
+            font-size: 48px;
+        }
+
+        .hero-sub {
+            font-size: 18px;
+        }
+
+        .features {
+            grid-template-columns: 1fr;
+            padding: 0 20px;
+        }
+
+        .nav-buttons button {
+            padding: 10px 20px;
+            font-size: 14px;
+        }
+    }
+
+    /* Floating animation for hero */
+    @keyframes float {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-10px); }
+    }
+
+    .hero h1 {
+        animation: fadeInUp 1s ease forwards, float 3s ease-in-out 1.5s infinite;
+    }
+
+</style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<div class="navbar">
+    <div class="nav-title">AI Placement</div>
+    <div class="nav-buttons">
+        <button onclick="location.href='login.html'">Login</button>
+        <button onclick="location.href='signup.html'">Sign Up</button>
+    </div>
+</div>
+
+<!-- HERO SECTION -->
+<div class="hero">
+    <h1>Your AI Powered<br>Placement Assistant</h1>
+    <p class="hero-sub">AI Resume Analysis • Skill Gap Detection • Job Matching • Career Readiness</p>
+
+    <div class="features">
+        <div class="feature-box">
+            <div class="feature-icon">📄</div>
+            <h3>Resume Analyzer</h3>
+            <p>Upload your resume and let AI extract skills & provide intelligent suggestions.</p>
+        </div>
+
+        <div class="feature-box">
+            <div class="feature-icon">🎯</div>
+            <h3>Job Matching</h3>
+            <p>Find roles that perfectly match your skills and career aspirations.</p>
+        </div>
+
+        <div class="feature-box">
+            <div class="feature-icon">📊</div>
+            <h3>Skill Gap Detection</h3>
+            <p>Identify missing skills and get personalized guidance to improve.</p>
+        </div>
+
+        <div class="feature-box">
+            <div class="feature-icon">✅</div>
+            <h3>Readiness Score</h3>
+            <p>Check how prepared you are for placements with AI-powered insights.</p>
+        </div>
+    </div>
+
+    <button class="cta-btn" onclick="location.href='dashboard.html'">Get Started</button>
+</div>
+
+</body>
+</html>

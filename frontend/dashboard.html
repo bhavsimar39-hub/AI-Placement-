@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - AI Placement System</title>
+
+    <!-- GLOBAL CSS -->
+    <link rel="stylesheet" href="/assets/css/global.css">
+
+    <style>
+        /* Additional Dashboard-Specific Styles */
+        .welcome-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+            margin-bottom: 35px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .welcome-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #00d4ff 0%, #0066ff 50%, #00d4ff 100%);
+            background-size: 200% 100%;
+            animation: shimmer 3s linear infinite;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+
+        .welcome-header h1 {
+            font-size: 38px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -1px;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .wave-emoji {
+            display: inline-block;
+            animation: wave 2s ease-in-out infinite;
+            transform-origin: 70% 70%;
+        }
+
+        @keyframes wave {
+            0%, 100% { transform: rotate(0deg); }
+            10%, 30% { transform: rotate(14deg); }
+            20%, 40% { transform: rotate(-8deg); }
+            50% { transform: rotate(14deg); }
+            60% { transform: rotate(0deg); }
+        }
+
+        .refresh-btn {
+            background: linear-gradient(135deg, #00d4ff 0%, #0066ff 100%);
+            color: white;
+            padding: 14px 28px;
+            border: none;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 16px rgba(0, 102, 255, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .refresh-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 24px rgba(0, 102, 255, 0.4);
+        }
+
+        .refresh-btn:active {
+            transform: translateY(-1px);
+        }
+
+        .refresh-icon {
+            display: inline-block;
+            transition: transform 0.5s ease;
+        }
+
+        .refresh-btn:hover .refresh-icon {
+            transform: rotate(180deg);
+        }
+
+        .dashboard-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 24px;
+            margin-bottom: 35px;
+        }
+
+        .dash-card {
+            background: white;
+            padding: 28px;
+            border-radius: 18px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .dash-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #00d4ff 0%, #0066ff 100%);
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .dash-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.15);
+            border-color: rgba(0, 212, 255, 0.3);
+        }
+
+        .dash-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .dash-card h3 {
+            margin-bottom: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #7f8c8d;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+
+        .dash-card p {
+            font-size: 36px;
+            font-weight: 800;
+            margin: 8px 0 12px 0;
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1.2;
+        }
+
+        .dash-card small {
+            color: #95a5a6;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        /* Color variants for different cards */
+        .dash-card:nth-child(1)::before {
+            background: linear-gradient(90deg, #00d4ff 0%, #0066ff 100%);
+        }
+
+        .dash-card:nth-child(2)::before {
+            background: linear-gradient(90deg, #10b981 0%, #059669 100%);
+        }
+
+        .dash-card:nth-child(3)::before {
+            background: linear-gradient(90deg, #f59e0b 0%, #d97706 100%);
+        }
+
+        .dash-card:nth-child(4)::before {
+            background: linear-gradient(90deg, #ef4444 0%, #dc2626 100%);
+        }
+
+        .skills-box {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            border-left: 5px solid #00d4ff;
+            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .skills-box::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(0, 212, 255, 0.05) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .skills-box h2 {
+            font-size: 28px;
+            margin-bottom: 30px;
+            font-weight: 800;
+            color: #2c3e50;
+            letter-spacing: -0.5px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e0e6ed;
+        }
+
+        .skills-box h3 {
+            margin-top: 25px;
+            margin-bottom: 12px;
+            font-size: 18px;
+            font-weight: 700;
+            color: #34495e;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .skills-box p {
+            color: #5a6c7d;
+            font-size: 15px;
+            line-height: 1.8;
+            background: #f8f9fa;
+            padding: 16px 20px;
+            border-radius: 12px;
+            border: 1px solid #e0e6ed;
+        }
+
+        /* Loading state animation */
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .loading {
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        /* Fade in animation */
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { 
+                opacity: 0; 
+                transform: translateY(20px); 
+            }
+            to { 
+                opacity: 1; 
+                transform: translateY(0); 
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div id="sidebar-container"></div>
+<script>
+    fetch("/sidebar.html")
+        .then(res => res.text())
+        .then(html => document.getElementById("sidebar-container").innerHTML = html);
+</script>
+
+<!-- CONTENT AREA -->
+<div class="content fade-in">
+
+    <!-- WELCOME HEADER -->
+    <div class="welcome-header">
+        <h1>
+            Welcome<span class="wave-emoji">👋</span>
+        </h1>
+
+        <!-- REFRESH BUTTON -->
+        <button id="refreshBtn" class="refresh-btn">
+            <span class="refresh-icon">🔄</span>
+            <span>Refresh</span>
+        </button>
+    </div>
+
+    <!-- DASHBOARD CARDS -->
+    <div class="dashboard-row">
+
+        <div class="dash-card">
+            <h3>Resume Status</h3>
+            <p id="resumeStatus">Not Uploaded</p>
+            <small>Status of your uploaded resume</small>
+        </div>
+
+        <div class="dash-card">
+            <h3>Readiness Score</h3>
+            <p id="readinessScore">--%</p>
+            <small>AI readiness evaluation</small>
+        </div>
+
+        <div class="dash-card">
+            <h3>Matched Jobs</h3>
+            <p id="matchedJobs">0</p>
+            <small>Based on detected skills</small>
+        </div>
+
+        <div class="dash-card">
+            <h3>Skill Gap</h3>
+            <p id="skillGap">0</p>
+            <small>Missing Skills</small>
+        </div>
+
+    </div>
+
+    <!-- SKILLS BREAKDOWN -->
+    <div class="skills-box">
+        <h2>Skills Breakdown</h2>
+
+        <h3>✔️ Skills Found</h3>
+        <p id="skillsFound">None</p>
+
+        <h3 style="margin-top:20px;">❌ Missing Skills</h3>
+        <p id="skillsMissing">None</p>
+    </div>
+
+</div>
+
+
+<!-- ================================================================= -->
+<!-- FINAL DASHBOARD LOGIC — EVERYTHING FIXED, NOTHING ELSE CHANGED -->
+<!-- ================================================================= -->
+<script>
+
+// 🔵 Load all dashboard values from LocalStorage
+function loadDashboard() {
+
+    const status = localStorage.getItem("resume_status") || "Not Uploaded";
+    const found = JSON.parse(localStorage.getItem("skills_found") || "[]");
+    const missing = JSON.parse(localStorage.getItem("skills_missing") || "[]");
+    const score = localStorage.getItem("readiness_score") || "--";
+
+    document.getElementById("resumeStatus").innerText = status;
+    document.getElementById("readinessScore").innerText = score + "%";
+    document.getElementById("matchedJobs").innerText = "0"; // optional future feature
+    document.getElementById("skillGap").innerText = missing.length;
+
+    document.getElementById("skillsFound").innerText =
+        found.length ? found.join(", ") : "None";
+
+    document.getElementById("skillsMissing").innerText =
+        missing.length ? missing.join(", ") : "None";
+}
+
+// Load on page open
+loadDashboard();
+
+
+// 🔵 FULL WORKING REFRESH BUTTON
+document.getElementById("refreshBtn").addEventListener("click", () => {
+
+    // Add visual feedback
+    const btn = document.getElementById("refreshBtn");
+    btn.classList.add("loading");
+    
+    // Only clears resume analysis values
+    localStorage.removeItem("resume_status");
+    localStorage.removeItem("skills_found");
+    localStorage.removeItem("skills_missing");
+    localStorage.removeItem("readiness_score");
+
+    // Reload UI with default values after brief delay for visual feedback
+    setTimeout(() => {
+        loadDashboard();
+        btn.classList.remove("loading");
+    }, 300);
+});
+
+</script>
+
+</body>
+</html>

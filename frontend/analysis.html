@@ -1,0 +1,418 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Resume Analysis</title>
+
+    <!-- CORRECT global.css path -->
+    <link rel="stylesheet" href="assets/css/global.css" />
+</head>
+
+<body>
+
+<!-- Sidebar -->
+<div id="sidebar-container"></div>
+
+<script>
+    // CORRECT sidebar path
+    fetch("sidebar.html")
+        .then(r => r.text())
+        .then(html => document.getElementById("sidebar-container").innerHTML = html);
+</script>
+
+<!-- MAIN CONTENT -->
+<div class="content">
+
+    <div class="page-header">
+        <h1>AI Resume Analysis</h1>
+        <p class="page-subtitle">Upload your resume and get instant AI-powered insights</p>
+    </div>
+
+    <div class="card">
+        <div class="upload-section">
+            <div class="upload-icon">📄</div>
+            <label class="form-label">Upload Your Resume (PDF / DOCX)</label>
+            <p class="form-hint">Maximum file size: 10MB • Supported formats: PDF, DOC, DOCX</p>
+            
+            <input type="file" id="resumeFile" class="input-field" accept=".pdf,.doc,.docx" />
+
+            <button id="analyzeBtn" class="upload-btn">
+                <span class="btn-icon">🤖</span>
+                <span>Analyze Resume</span>
+            </button>
+        </div>
+
+        <div id="analysis-result" class="result-box">
+            <div class="empty-state">
+                <div class="empty-icon">📊</div>
+                <p>Your resume insights will appear here…</p>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+
+<!-- INLINE PAGE-SPECIFIC FIXES (SAFE) -->
+<style>
+/* Page animations */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Ensure spacing below sidebar */
+.content {
+    padding: 40px;
+    animation: fadeInUp 0.5s ease-out;
+}
+
+/* Page Header */
+.page-header {
+    margin-bottom: 35px;
+}
+
+.page-header h1 {
+    font-size: 36px;
+    font-weight: 800;
+    background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: -1px;
+    margin-bottom: 8px;
+}
+
+.page-subtitle {
+    color: #7f8c8d;
+    font-size: 16px;
+    font-weight: 500;
+}
+
+/* Card structure (matches your global UI) */
+.card {
+    width: 90%;
+    max-width: 900px;
+    background: #ffffff;
+    padding: 45px;
+    border-radius: 20px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    position: relative;
+    overflow: hidden;
+}
+
+.card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #00d4ff 0%, #0066ff 100%);
+}
+
+/* Upload Section */
+.upload-section {
+    text-align: center;
+    padding-bottom: 30px;
+    border-bottom: 2px solid #f0f0f0;
+    margin-bottom: 30px;
+}
+
+.upload-icon {
+    font-size: 64px;
+    margin-bottom: 20px;
+    animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+}
+
+/* Label */
+.form-label {
+    font-weight: 700;
+    font-size: 20px;
+    color: #2c3e50;
+    display: block;
+    margin-bottom: 8px;
+}
+
+.form-hint {
+    color: #95a5a6;
+    font-size: 13px;
+    margin-bottom: 25px;
+}
+
+/* Input styling */
+.input-field {
+    width: 100%;
+    padding: 16px;
+    border-radius: 12px;
+    border: 2px solid #e0e6ed;
+    margin-bottom: 25px;
+    font-size: 15px;
+    background: #f8f9fa;
+    transition: all 0.3s ease;
+    font-family: inherit;
+}
+
+.input-field:hover {
+    border-color: #00d4ff;
+    background: #ffffff;
+}
+
+.input-field:focus {
+    outline: none;
+    border-color: #00d4ff;
+    background: #ffffff;
+    box-shadow: 0 0 0 4px rgba(0, 212, 255, 0.1);
+}
+
+/* Upload Button */
+.upload-btn {
+    width: 100%;
+    padding: 18px;
+    background: linear-gradient(135deg, #00d4ff 0%, #0066ff 100%);
+    border: none;
+    border-radius: 12px;
+    color: white;
+    font-size: 17px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 16px rgba(0, 102, 255, 0.3);
+    font-family: inherit;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.upload-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 24px rgba(0, 102, 255, 0.4);
+}
+
+.upload-btn:active {
+    transform: translateY(0);
+}
+
+.btn-icon {
+    font-size: 20px;
+    transition: transform 0.3s ease;
+}
+
+.upload-btn:hover .btn-icon {
+    transform: scale(1.2);
+}
+
+/* Result box */
+.result-box {
+    margin-top: 0;
+    background: #f8f9fa;
+    padding: 30px;
+    border-radius: 16px;
+    border: 2px solid #e0e6ed;
+    min-height: 200px;
+    transition: all 0.3s ease;
+}
+
+/* Empty State */
+.empty-state {
+    text-align: center;
+    padding: 40px 20px;
+}
+
+.empty-icon {
+    font-size: 72px;
+    margin-bottom: 15px;
+    opacity: 0.4;
+}
+
+.empty-state p {
+    color: #95a5a6;
+    font-size: 16px;
+    font-weight: 500;
+}
+
+/* Analysis Results */
+.result-box h3 {
+    font-size: 24px;
+    font-weight: 800;
+    color: #2c3e50;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.result-box ul {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 25px 0;
+}
+
+.result-box li {
+    padding: 14px 20px;
+    margin-bottom: 12px;
+    background: white;
+    border-radius: 10px;
+    border-left: 4px solid #00d4ff;
+    font-size: 15px;
+    line-height: 1.6;
+    color: #2c3e50;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.result-box li:hover {
+    transform: translateX(5px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.result-box p {
+    background: white;
+    padding: 16px 20px;
+    border-radius: 10px;
+    margin-top: 20px;
+    font-size: 15px;
+    color: #2c3e50;
+    border: 2px solid #e0e6ed;
+}
+
+.result-box strong {
+    color: #00d4ff;
+    font-weight: 700;
+}
+
+/* Success state for result box */
+.result-box.has-results {
+    background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+    border-color: #00d4ff;
+    animation: slideIn 0.5s ease-out;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Error styling */
+.error-message {
+    color: #ef4444;
+    background: #fee;
+    padding: 16px 20px;
+    border-radius: 10px;
+    border-left: 4px solid #ef4444;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* Loading state */
+.loading {
+    position: relative;
+    pointer-events: none;
+    opacity: 0.7;
+}
+
+.loading::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 20px;
+    height: 20px;
+    margin: -10px 0 0 -10px;
+    border: 3px solid rgba(255, 255, 255, 0.3);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .content {
+        padding: 20px;
+    }
+
+    .card {
+        padding: 30px 20px;
+    }
+
+    .page-header h1 {
+        font-size: 28px;
+    }
+
+    .upload-icon {
+        font-size: 48px;
+    }
+}
+</style>
+
+
+<script>
+// Fake AI Output
+document.getElementById("analyzeBtn").addEventListener("click", () => {
+
+    const fileInput = document.getElementById("resumeFile");
+    const result = document.getElementById("analysis-result");
+    const btn = document.getElementById("analyzeBtn");
+
+    if (!fileInput.files.length) {
+        result.innerHTML = "<div class='error-message'><span>⚠️</span><span>Please upload a resume file first.</span></div>";
+        result.classList.remove('has-results');
+        return;
+    }
+
+    const fileName = fileInput.files[0].name;
+
+    // Add loading state
+    btn.classList.add('loading');
+    btn.disabled = true;
+
+    // Simulate AI processing
+    setTimeout(() => {
+        result.innerHTML = `
+            <h3>✅ AI Analysis Completed</h3>
+            <ul>
+                <li>✔️ Resume text is clear and readable.</li>
+                <li>✔️ Add more measurable achievements.</li>
+                <li>✔️ Include 2–3 strong personal or academic projects.</li>
+                <li>✔️ Improve your skills section using industry keywords.</li>
+                <li>✔️ Consider adding a short professional summary.</li>
+            </ul>
+            <p><strong>Analyzed File:</strong> ${fileName}</p>
+        `;
+        
+        result.classList.add('has-results');
+        btn.classList.remove('loading');
+        btn.disabled = false;
+    }, 1500);
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,366 @@
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    .sidebar {
+        width: 260px;
+        height: 100vh;
+        background: linear-gradient(180deg, #0f172a 0%, #020617 100%);
+        display: flex;
+        flex-direction: column;
+        box-shadow: 4px 0 24px rgba(0, 0, 0, 0.2);
+        position: fixed;
+        left: 0;
+        top: 0;
+        border-right: 1px solid rgba(148, 163, 184, 0.1);
+        overflow: hidden;
+    }
+
+    .sidebar::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 300px;
+        background: radial-gradient(ellipse at top, rgba(59, 130, 246, 0.15), transparent);
+        pointer-events: none;
+    }
+
+    .logo-section {
+        padding: 28px 20px;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+        position: relative;
+        z-index: 1;
+    }
+
+    .logo {
+        font-size: 20px;
+        font-weight: 700;
+        color: #fff;
+        letter-spacing: -0.3px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .logo-icon {
+        font-size: 24px;
+    }
+
+    .nav-section {
+        flex: 1;
+        overflow-y: auto;
+        padding: 20px 0;
+        position: relative;
+        z-index: 1;
+    }
+
+    .nav-section::-webkit-scrollbar {
+        width: 5px;
+    }
+
+    .nav-section::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    .nav-section::-webkit-scrollbar-thumb {
+        background: rgba(100, 116, 139, 0.3);
+        border-radius: 10px;
+    }
+
+    .nav-group {
+        margin-bottom: 24px;
+    }
+
+    .nav-label {
+        color: #64748b;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1.2px;
+        padding: 0 24px 12px 24px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .nav-label::before {
+        content: '';
+        width: 3px;
+        height: 12px;
+        background: linear-gradient(180deg, #3b82f6, transparent);
+        border-radius: 10px;
+    }
+
+    .sidebar a {
+        color: #94a3b8;
+        text-decoration: none;
+        padding: 11px 18px;
+        margin: 2px 14px;
+        border-radius: 10px;
+        transition: all 0.2s ease;
+        font-size: 14px;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .sidebar a::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(135deg, rgba(59, 130, 246, 0.15), rgba(37, 99, 235, 0.15));
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+    .nav-icon {
+        font-size: 16px;
+        min-width: 18px;
+        text-align: center;
+        position: relative;
+        z-index: 1;
+        transition: transform 0.2s ease;
+    }
+
+    .sidebar a:hover {
+        background: rgba(59, 130, 246, 0.1);
+        color: #fff;
+        transform: translateX(2px);
+    }
+
+    .sidebar a:hover::before {
+        opacity: 1;
+    }
+
+    .sidebar a:hover .nav-icon {
+        transform: scale(1.1);
+    }
+
+    .sidebar a.active {
+        background: rgba(59, 130, 246, 0.15);
+        color: #fff;
+        font-weight: 600;
+        box-shadow: 0 0 15px rgba(59, 130, 246, 0.25);
+        border: 1px solid rgba(59, 130, 246, 0.25);
+    }
+
+    .sidebar a.active .nav-icon {
+        filter: drop-shadow(0 0 4px rgba(59, 130, 246, 0.6));
+    }
+
+    .bottom-section {
+        padding: 20px 16px;
+        border-top: 1px solid rgba(148, 163, 184, 0.1);
+        background: linear-gradient(180deg, transparent 0%, rgba(15, 23, 42, 0.8) 100%);
+        position: relative;
+        z-index: 1;
+    }
+
+    .user-card {
+        padding: 14px;
+        margin-bottom: 12px;
+        background: rgba(59, 130, 246, 0.08);
+        border-radius: 10px;
+        border: 1px solid rgba(59, 130, 246, 0.15);
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+
+    .user-card:hover {
+        background: rgba(59, 130, 246, 0.12);
+        transform: translateY(-1px);
+    }
+
+    .user-avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #3b82f6, #2563eb);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+        font-weight: 600;
+        color: white;
+        margin-bottom: 8px;
+        box-shadow: 0 2px 8px rgba(59, 130, 246, 0.3);
+    }
+
+    .user-info-name {
+        color: #fff;
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 3px;
+    }
+
+    .user-info-email {
+        color: #64748b;
+        font-size: 11px;
+        font-weight: 400;
+    }
+
+    .settings-link {
+        margin-bottom: 12px !important;
+        background: rgba(100, 116, 139, 0.1);
+    }
+
+    .settings-link:hover {
+        background: rgba(100, 116, 139, 0.2);
+    }
+
+    .logout-btn {
+        width: 100%;
+        padding: 13px 20px;
+        background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        color: white;
+        border: none;
+        border-radius: 12px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        box-shadow: 0 4px 16px rgba(239, 68, 68, 0.3);
+    }
+
+    .logout-btn:hover {
+        background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(239, 68, 68, 0.4);
+    }
+
+    .logout-btn:active {
+        transform: translateY(0);
+    }
+
+    .badge-new {
+        background: linear-gradient(135deg, #10b981, #059669);
+        color: white;
+        font-size: 9px;
+        font-weight: 700;
+        padding: 3px 8px;
+        border-radius: 20px;
+        margin-left: auto;
+        letter-spacing: 0.5px;
+        box-shadow: 0 2px 8px rgba(16, 185, 129, 0.4);
+    }
+
+    @media (max-width: 768px) {
+        .sidebar {
+            width: 100%;
+            height: auto;
+            position: relative;
+        }
+    }
+</style>
+
+<div class="sidebar">
+    <div class="logo-section">
+        <div class="logo">
+            <span class="logo-icon">🎯</span>
+            <span>AI Placement</span>
+        </div>
+    </div>
+
+    <div class="nav-section">
+        <div class="nav-group">
+            <div class="nav-label">Main Menu</div>
+            <a href="/dashboard" id="nav-dashboard">
+                <span class="nav-icon">📊</span>
+                <span>Dashboard</span>
+            </a>
+            <a href="/resume-upload" id="nav-resume">
+                <span class="nav-icon">📄</span>
+                <span>Resume Upload</span>
+            </a>
+            <a href="/job-match" id="nav-job">
+                <span class="nav-icon">💼</span>
+                <span>Job Match</span>
+            </a>
+            <a href="/skill-gap" id="nav-skill">
+                <span class="nav-icon">📈</span>
+                <span>Skill Gap</span>
+            </a>
+            <a href="/readiness" id="nav-readiness">
+                <span class="nav-icon">⚡</span>
+                <span>Readiness Score</span>
+            </a>
+        </div>
+
+        <div class="nav-group">
+            <div class="nav-label">Career Tools</div>
+            <a href="/interview-prep" id="nav-interview">
+                <span class="nav-icon">🎤</span>
+                <span>Interview Prep</span>
+                <span class="badge-new">NEW</span>
+            </a>
+            <a href="/learning-roadmap" id="nav-learning">
+                <span class="nav-icon">🗺️</span>
+                <span>Learning Roadmap</span>
+            </a>
+            <a href="/analysis" id="nav-analysis">
+                <span class="nav-icon">🤖</span>
+                <span>AI Analysis</span>
+            </a>
+        </div>
+    </div>
+
+    <div class="bottom-section">
+        <div class="user-card" id="userCard">
+            <div class="user-avatar" id="userAvatar">U</div>
+            <div class="user-info-name" id="userName">User</div>
+            <div class="user-info-email" id="userEmail">user@example.com</div>
+        </div>
+
+        <a href="/settings" id="nav-settings" class="settings-link">
+            <span class="nav-icon">⚙️</span>
+            <span>Settings</span>
+        </a>
+
+        <button class="logout-btn" onclick="if(confirm('Are you sure you want to logout?')){localStorage.clear();window.location.href='/login';}">
+            <span>🚪</span>
+            <span>Logout</span>
+        </button>
+    </div>
+</div>
+
+<script>
+// Load user info
+try {
+    const user = JSON.parse(localStorage.getItem("user") || '{}');
+    if (user.name) {
+        document.getElementById("userName").textContent = user.name;
+        document.getElementById("userEmail").textContent = user.email || "";
+        document.getElementById("userAvatar").textContent = user.name.charAt(0).toUpperCase();
+    }
+} catch(e) {
+    console.log("User data not found");
+}
+
+// Highlight active page
+try {
+    const currentPath = window.location.pathname;
+    document.querySelectorAll('.sidebar a').forEach(link => {
+        const href = link.getAttribute('href');
+        if (currentPath.includes(href) && href !== '/') {
+            link.classList.add('active');
+        }
+    });
+} catch(e) {
+    console.log("Active page highlight failed");
+}
+</script>

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skill Gap • AI Placement</title>
+
+    <link rel="stylesheet" href="/assets/css/global.css">
+
+    <style>
+        .skill-box {
+            background: #ffffffdd;
+            padding: 25px;
+            border-radius: 20px;
+            max-width: 900px;
+            box-shadow: 0 6px 22px rgba(0,0,0,0.10);
+            margin-top: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        textarea, input {
+            width: 100%;
+            padding: 14px;
+            font-size: 15px;
+            border-radius: 10px;
+            border: 1px solid #ccc;
+            margin-top: 8px;
+            outline: none;
+        }
+
+        button {
+            margin-top: 18px;
+            background: #0b76ff;
+            padding: 12px 25px;
+            border-radius: 10px;
+            color: white;
+            font-size: 16px;
+            border: none;
+            cursor: pointer;
+        }
+
+        .result-box {
+            margin-top: 20px;
+            padding: 20px;
+            background: #ffffffbb;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.10);
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- Sidebar -->
+<div id="sidebar-container"></div>
+
+<script>
+    fetch("/sidebar.html")
+        .then(r => r.text())
+        .then(h => document.getElementById("sidebar-container").innerHTML = h);
+</script>
+
+<div class="content">
+
+    <h1>Skill Gap Analysis</h1>
+
+    <div class="skill-box">
+        <label><strong>Which Company Are You Applying To?</strong></label>
+        <input type="text" id="companyInput" placeholder="Example: Google">
+
+        <label style="margin-top:12px;"><strong>Skills You Already Know</strong></label>
+        <textarea id="knownSkills" rows="3" placeholder="Example: HTML, CSS"></textarea>
+
+        <button onclick="analyzeGap()">Analyze Skill Gap</button>
+
+        <div id="skillResult"></div>
+    </div>
+
+</div>
+
+<script src="/js/skill-gap.js"></script>
+
+</body>
+</html>
