@@ -1,284 +1,998 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sign Up - AI Placement</title>
 
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sign Up — AI Placement</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap"
+        rel="stylesheet" />
     <style>
-        * {
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
             margin: 0;
             padding: 0;
-            box-sizing: border-box;
         }
 
         body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-            background: #f4f6fa;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: linear-gradient(135deg, #ecfdf5 0%, #f0fdf9 50%, #eff6ff 100%);
             min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ══════════════════════════════════════════
+           OVERLAY — fixed on top
+        ══════════════════════════════════════════ */
+        #overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 999;
+            background: linear-gradient(135deg, #ecfdf5 0%, #f0fdf9 50%, #eff6ff 100%);
             display: flex;
             align-items: center;
             justify-content: center;
             padding: 20px;
         }
 
-        .signup-container {
+        .ov-card {
+            background: #fff;
+            border-radius: 24px;
+            padding: 50px 42px;
             width: 100%;
-            max-width: 440px;
-        }
-
-        .logo-section {
+            max-width: 480px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.12);
+            border: 1px solid #e2e8f0;
             text-align: center;
-            margin-bottom: 32px;
+            position: relative;
+            overflow: hidden;
+            animation: cardIn 0.45s cubic-bezier(0.34, 1.4, 0.64, 1) both;
         }
 
-        .logo-section h1 {
+        @keyframes cardIn {
+            from {
+                opacity: 0;
+                transform: translateY(22px) scale(0.95);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .ov-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, #10B981, #059669, #34d399, #059669, #10B981);
+            background-size: 300% 100%;
+            animation: sh 3s linear infinite;
+        }
+
+        @keyframes sh {
+            to {
+                background-position: 300% 0;
+            }
+        }
+
+        .ov-logo {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, #10B981, #059669);
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             font-size: 32px;
+            margin: 0 auto 18px;
+            box-shadow: 0 8px 24px rgba(16, 185, 129, 0.32);
+            animation: fl 3s ease-in-out infinite;
+        }
+
+        @keyframes fl {
+
+            0%,
+            100% {
+                transform: translateY(0)
+            }
+
+            50% {
+                transform: translateY(-7px)
+            }
+        }
+
+        .ov-brand {
+            font-size: 12px;
             font-weight: 700;
-            color: #1a202c;
-            margin-bottom: 8px;
-            letter-spacing: -0.5px;
+            color: #10B981;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            margin-bottom: 9px;
         }
 
-        .logo-section p {
-            color: #718096;
-            font-size: 15px;
-        }
-
-        .container {
-            background: white;
-            padding: 48px 40px;
-            border-radius: 16px;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
-        }
-
-        .signup-header {
-            margin-bottom: 32px;
-            text-align: center;
-        }
-
-        .signup-header h2 {
+        .ov-title {
             font-size: 28px;
-            font-weight: 700;
-            color: #1a202c;
-            margin-bottom: 8px;
+            font-weight: 900;
+            color: #0f172a;
+            letter-spacing: -0.5px;
+            margin-bottom: 10px;
         }
 
-        .signup-header p {
-            color: #718096;
-            font-size: 15px;
+        .ov-sub {
+            font-size: 14.5px;
+            color: #64748b;
+            line-height: 1.65;
+            margin-bottom: 34px;
         }
 
-        .input-group {
-            margin-bottom: 20px;
+        .ov-choices {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin-bottom: 28px;
         }
 
-        .input-group label {
-            display: block;
-            font-size: 14px;
-            font-weight: 600;
-            color: #2d3748;
-            margin-bottom: 8px;
+        .ov-choice {
+            padding: 22px 12px;
+            border-radius: 14px;
+            border: 2px solid transparent;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            -webkit-tap-highlight-color: transparent;
         }
 
-        input {
-            width: 100%;
-            padding: 14px 16px;
-            border-radius: 10px;
-            border: 2px solid #e2e8f0;
-            background: #ffffff;
-            font-size: 15px;
-            color: #2d3748;
-            transition: all 0.3s ease;
+        .ov-choice:focus {
             outline: none;
         }
 
-        input:focus {
-            border-color: #2563eb;
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        .ov-choice:active {
+            transform: scale(0.97) !important;
         }
 
-        input::placeholder {
-            color: #a0aec0;
+        /* Create Account — green primary (on signup page) */
+        .ov-create {
+            background: linear-gradient(135deg, #10B981, #059669);
+            color: #fff;
+            box-shadow: 0 5px 18px rgba(16, 185, 129, 0.38);
         }
 
-        button {
-            width: 100%;
-            padding: 14px;
-            background: #2563eb;
-            color: white;
-            font-size: 16px;
-            font-weight: 600;
-            border: none;
-            border-radius: 10px;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            margin-top: 8px;
+        .ov-create:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 9px 26px rgba(16, 185, 129, 0.48);
         }
 
-        button:hover {
-            background: #1d4ed8;
-            transform: translateY(-1px);
-            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        /* Sign In — white secondary */
+        .ov-signin {
+            background: #fff;
+            color: #0f172a;
+            border-color: #d1fae5;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
         }
 
-        button:active {
-            transform: translateY(0);
+        .ov-signin:hover {
+            background: #f0fdf4;
+            border-color: #10B981;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(16, 185, 129, 0.14);
         }
 
-        button:disabled {
-            background: #cbd5e0;
-            cursor: not-allowed;
-            transform: none;
-        }
-
-        .divider {
+        .ch-ico {
+            width: 46px;
+            height: 46px;
+            border-radius: 12px;
             display: flex;
             align-items: center;
-            margin: 28px 0;
-            color: #a0aec0;
-            font-size: 14px;
+            justify-content: center;
+            font-size: 22px;
         }
 
-        .divider::before,
-        .divider::after {
-            content: "";
+        .ov-create .ch-ico {
+            background: rgba(255, 255, 255, 0.22);
+        }
+
+        .ov-signin .ch-ico {
+            background: linear-gradient(135deg, #d1fae5, #a7f3d0);
+        }
+
+        .ch-lbl {
+            font-size: 15px;
+            font-weight: 800;
+        }
+
+        .ch-hint {
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .ov-create .ch-hint {
+            color: rgba(255, 255, 255, 0.82);
+        }
+
+        .ov-signin .ch-hint {
+            color: #64748b;
+        }
+
+        .ov-pills {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            padding-top: 18px;
+            border-top: 1px solid #f1f5f9;
+        }
+
+        .ov-pill {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #64748b;
+            padding: 5px 10px;
+            background: #f8fafc;
+            border-radius: 99px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .ov-dot {
+            width: 6px;
+            height: 6px;
+            background: #10B981;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        /* ══════════════════════════════════════════
+           MAIN SIGNUP PAGE — always in DOM, revealed when overlay hides
+        ══════════════════════════════════════════ */
+        #mainPage {
+            display: flex;
+            /* ALWAYS rendered */
+            width: 100%;
+            min-height: 100vh;
+        }
+
+        /* Left green panel */
+        .lp {
+            width: 45%;
+            background: linear-gradient(160deg, #10B981 0%, #059669 60%, #047857 100%);
+            padding: 60px 50px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+        }
+
+        @media (max-width:900px) {
+            .lp {
+                display: none;
+            }
+        }
+
+        .lp::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: url("data:image/svg+xml,%3Csvg width='52' height='52' viewBox='0 0 52 52' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none'%3E%3Ccircle cx='26' cy='26' r='18' fill='%23ffffff' fill-opacity='0.05'/%3E%3C/g%3E%3C/svg%3E") repeat;
+            pointer-events: none;
+        }
+
+        .lp-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 20px;
+            font-weight: 800;
+            color: #fff;
+            position: relative;
+        }
+
+        .lp-logo-box {
+            width: 42px;
+            height: 42px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 19px;
+            border: 1px solid rgba(255, 255, 255, 0.28);
+        }
+
+        .lp-body {
+            position: relative;
+        }
+
+        .lp-body h2 {
+            font-size: 36px;
+            font-weight: 900;
+            color: #fff;
+            line-height: 1.2;
+            letter-spacing: -1px;
+            margin-bottom: 14px;
+        }
+
+        .lp-body p {
+            font-size: 15px;
+            color: rgba(255, 255, 255, 0.8);
+            line-height: 1.7;
+            max-width: 340px;
+        }
+
+        .lp-steps {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 32px;
+        }
+
+        .lp-step {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: rgba(255, 255, 255, 0.92);
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        .lp-num {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 800;
+            color: #fff;
+            flex-shrink: 0;
+        }
+
+        .lp-foot {
+            position: relative;
+            color: rgba(255, 255, 255, 0.42);
+            font-size: 13px;
+        }
+
+        /* Right panel */
+        .rp {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 24px;
+            overflow-y: auto;
+        }
+
+        .fw {
+            width: 100%;
+            max-width: 420px;
+        }
+
+        .fb {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 17px;
+            font-weight: 800;
+            color: #0f172a;
+            margin-bottom: 34px;
+        }
+
+        .fb-ico {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, #10B981, #059669);
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 17px;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.32);
+        }
+
+        .fh {
+            font-size: 27px;
+            font-weight: 900;
+            color: #0f172a;
+            letter-spacing: -0.5px;
+            margin-bottom: 5px;
+        }
+
+        .fs {
+            font-size: 14px;
+            color: #64748b;
+            margin-bottom: 24px;
+        }
+
+        .field {
+            margin-bottom: 15px;
+        }
+
+        .field label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 6px;
+        }
+
+        .field input {
+            width: 100%;
+            padding: 13px 15px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 14.5px;
+            color: #1e293b;
+            background: #fff;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 11px;
+            outline: none;
+            transition: border-color 0.18s, box-shadow 0.18s;
+        }
+
+        .field input:hover {
+            border-color: #6ee7b7;
+        }
+
+        .field input:focus {
+            border-color: #10B981;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.12);
+        }
+
+        .field input.err {
+            border-color: #ef4444 !important;
+            box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.11) !important;
+        }
+
+        .field input::placeholder {
+            color: #94a3b8;
+        }
+
+        .ferr {
+            display: block;
+            color: #ef4444;
+            font-size: 11.5px;
+            font-weight: 600;
+            margin-top: 4px;
+            min-height: 15px;
+        }
+
+        .sw {
+            margin-top: 7px;
+            display: none;
+        }
+
+        .str {
+            height: 5px;
+            background: #e2e8f0;
+            border-radius: 99px;
+            overflow: hidden;
+        }
+
+        .stf {
+            height: 100%;
+            border-radius: 99px;
+            transition: width 0.3s, background 0.3s;
+        }
+
+        .stl {
+            font-size: 12px;
+            font-weight: 700;
+            margin-top: 4px;
+        }
+
+        .alert {
+            padding: 11px 14px;
+            border-radius: 9px;
+            margin-bottom: 14px;
+            background: #fef2f2;
+            border: 1.5px solid #fecaca;
+            border-left: 4px solid #ef4444;
+            color: #dc2626;
+            font-size: 13.5px;
+            font-weight: 600;
+            display: none;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .alert.on {
+            display: flex;
+        }
+
+        .alert.ok {
+            background: #f0fdf4 !important;
+            border-color: #a7f3d0 !important;
+            border-left-color: #10B981 !important;
+            color: #065f46 !important;
+        }
+
+        .sbtn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #10B981, #059669);
+            color: #fff;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 15px;
+            font-weight: 700;
+            border: none;
+            border-radius: 11px;
+            cursor: pointer;
+            transition: transform 0.18s, box-shadow 0.18s;
+            box-shadow: 0 4px 14px rgba(16, 185, 129, 0.33);
+            margin-top: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .sbtn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 22px rgba(16, 185, 129, 0.42);
+        }
+
+        .sbtn:disabled {
+            opacity: 0.58;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .terms {
+            text-align: center;
+            font-size: 12px;
+            color: #94a3b8;
+            margin-top: 12px;
+            line-height: 1.6;
+        }
+
+        .terms a {
+            color: #10B981;
+            text-decoration: none;
+        }
+
+        .terms a:hover {
+            text-decoration: underline;
+        }
+
+        .sep {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #94a3b8;
+            font-size: 12.5px;
+            margin: 18px 0;
+        }
+
+        .sep::before,
+        .sep::after {
+            content: '';
             flex: 1;
             height: 1px;
             background: #e2e8f0;
         }
 
-        .divider span {
-            padding: 0 16px;
-        }
-
-        .login-text {
+        .btm {
             text-align: center;
-            font-size: 15px;
-            color: #4a5568;
+            font-size: 13.5px;
+            color: #64748b;
         }
 
-        .login-text a {
-            color: #2563eb;
-            font-weight: 600;
+        .btm a {
+            color: #10B981;
+            font-weight: 700;
             text-decoration: none;
         }
 
-        .login-text a:hover {
+        .btm a:hover {
             text-decoration: underline;
         }
 
-        /* Responsive */
-        @media (max-width: 480px) {
-            .container {
-                padding: 32px 24px;
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .sp {
+            width: 15px;
+            height: 15px;
+            border: 2.5px solid rgba(255, 255, 255, 0.3);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+            display: inline-block;
+            flex-shrink: 0;
+        }
+
+        #toasts {
+            position: fixed;
+            top: 16px;
+            right: 16px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            pointer-events: none;
+        }
+
+        .toast {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 12px 16px;
+            border-radius: 11px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 13.5px;
+            font-weight: 600;
+            max-width: 320px;
+            min-width: 220px;
+            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.11);
+            pointer-events: all;
+            transform: translateX(110%);
+            opacity: 0;
+            transition: transform 0.32s cubic-bezier(0.34, 1.5, 0.64, 1), opacity 0.28s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .toast.in {
+            transform: translateX(0);
+            opacity: 1;
+        }
+
+        .toast.out {
+            transform: translateX(110%);
+            opacity: 0;
+        }
+
+        .toast::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 3px;
+            animation: prog var(--d, 4s) linear forwards;
+        }
+
+        @keyframes prog {
+            from {
+                width: 100%
             }
 
-            .signup-header h2 {
-                font-size: 24px;
+            to {
+                width: 0
             }
+        }
 
-            .logo-section h1 {
-                font-size: 28px;
-            }
+        .t-ok {
+            background: #f0fdf4;
+            border: 1.5px solid #a7f3d0;
+            color: #065f46;
+        }
+
+        .t-ok::after {
+            background: #10B981;
+        }
+
+        .t-er {
+            background: #fef2f2;
+            border: 1.5px solid #fecaca;
+            color: #dc2626;
+        }
+
+        .t-er::after {
+            background: #ef4444;
+        }
+
+        .t-ic {
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+
+        .t-bd {
+            flex: 1;
+        }
+
+        .t-tl {
+            font-size: 11.5px;
+            font-weight: 700;
+            margin-bottom: 2px;
+        }
+
+        .t-ms {
+            font-size: 12.5px;
+            font-weight: 500;
+            line-height: 1.4;
+        }
+
+        .t-cl {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #94a3b8;
+            font-size: 13px;
+            padding: 0;
         }
     </style>
 </head>
 
 <body>
-    <div class="signup-container">
-        
-        <div class="logo-section">
-            <h1>🎯 AI Placement</h1>
-            <p>Your intelligent career companion</p>
-        </div>
 
-        <div class="container">
+    <div id="toasts"></div>
 
-            <div class="signup-header">
-                <h2>Create Your Account</h2>
-                <p>Start your journey to find the perfect job</p>
+    <!-- ══════════════════════════════════════════════════
+     OVERLAY — position:fixed on top of mainPage
+══════════════════════════════════════════════════ -->
+    <div id="overlay">
+        <div class="ov-card">
+
+            <div class="ov-logo">🎯</div>
+            <div class="ov-brand">AI Placement</div>
+            <h1 class="ov-title">Start Your Journey 🚀</h1>
+            <p class="ov-sub">Create a free account or sign in to access your AI-powered career dashboard.</p>
+
+            <div class="ov-choices">
+
+                <button class="ov-choice ov-create" onclick="openSignup()">
+                    <div class="ch-ico">✨</div>
+                    <div class="ch-lbl">Create Account</div>
+                    <div class="ch-hint">Free · Takes 2 mins</div>
+                </button>
+
+                <button class="ov-choice ov-signin" onclick="openLogin()">
+                    <div class="ch-ico">🔐</div>
+                    <div class="ch-lbl">Sign In</div>
+                    <div class="ch-hint">I have an account</div>
+                </button>
+
             </div>
 
-            <form onsubmit="return false;">
-                <div class="input-group">
-                    <label for="name">Full Name</label>
-                    <input type="text" id="name" placeholder="John Doe" required>
+            <div class="ov-pills">
+                <div class="ov-pill">
+                    <div class="ov-dot"></div>AI Resume Analysis
                 </div>
-
-                <div class="input-group">
-                    <label for="email">Email Address</label>
-                    <input type="email" id="email" placeholder="you@example.com" required>
+                <div class="ov-pill">
+                    <div class="ov-dot"></div>Job Matching
                 </div>
-
-                <div class="input-group">
-                    <label for="password">Password</label>
-                    <input type="password" id="password" placeholder="Create a strong password" required>
+                <div class="ov-pill">
+                    <div class="ov-dot"></div>Skill Gap Detection
                 </div>
-
-                <button id="signupBtn" onclick="signup()">Create Account</button>
-            </form>
-
-            <div class="divider">
-                <span>or</span>
+                <div class="ov-pill">
+                    <div class="ov-dot"></div>Interview Prep
+                </div>
             </div>
-
-            <p class="login-text">Already have an account? <a href="/login">Sign in</a></p>
 
         </div>
     </div>
 
+    <!-- ══════════════════════════════════════════════════
+     SIGNUP FORM — always in DOM, revealed when overlay hides
+══════════════════════════════════════════════════ -->
+    <div id="mainPage">
+
+        <div class="lp">
+            <div class="lp-logo">
+                <div class="lp-logo-box">🎯</div>
+                <span>AI Placement</span>
+            </div>
+            <div class="lp-body">
+                <h2>Start your career journey today</h2>
+                <p>Join thousands of students who found their dream jobs using our AI-powered placement platform.</p>
+                <div class="lp-steps">
+                    <div class="lp-step">
+                        <div class="lp-num">1</div><span>Create your free account</span>
+                    </div>
+                    <div class="lp-step">
+                        <div class="lp-num">2</div><span>Upload your resume for AI analysis</span>
+                    </div>
+                    <div class="lp-step">
+                        <div class="lp-num">3</div><span>Discover matched job opportunities</span>
+                    </div>
+                    <div class="lp-step">
+                        <div class="lp-num">4</div><span>Land your dream placement</span>
+                    </div>
+                </div>
+            </div>
+            <div class="lp-foot">© 2025 AI Placement. All rights reserved.</div>
+        </div>
+
+        <div class="rp">
+            <div class="fw">
+
+                <div class="fb">
+                    <div class="fb-ico">🎯</div>
+                    <span>AI Placement</span>
+                </div>
+
+                <h1 class="fh">Create your account</h1>
+                <p class="fs">It's free and takes less than 2 minutes</p>
+
+                <div class="alert" id="alertBox">
+                    <span id="alertIco">⚠️</span>
+                    <span id="alertMsg"></span>
+                </div>
+
+                <form id="signupForm" novalidate>
+
+                    <div class="field">
+                        <label for="name">Full Name</label>
+                        <input type="text" id="name" placeholder="John Doe" autocomplete="name" />
+                        <span class="ferr" id="nameErr"></span>
+                    </div>
+
+                    <div class="field">
+                        <label for="email">Email Address</label>
+                        <input type="email" id="email" placeholder="you@example.com" autocomplete="email" />
+                        <span class="ferr" id="emailErr"></span>
+                    </div>
+
+                    <div class="field">
+                        <label for="password">Password</label>
+                        <input type="password" id="password" placeholder="Create a strong password (min 6 chars)"
+                            autocomplete="new-password" />
+                        <span class="ferr" id="passErr"></span>
+                        <div class="sw" id="strengthWrap">
+                            <div class="str">
+                                <div class="stf" id="strengthFill" style="width:0%"></div>
+                            </div>
+                            <div class="stl" id="strengthLbl"></div>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="signupBtn" class="sbtn">
+                        <span id="btnLabel">Create Account</span>
+                        <span id="btnIcon">→</span>
+                    </button>
+
+                </form>
+
+                <p class="terms">By creating an account, you agree to our <a href="#">Terms of Service</a> and <a
+                        href="#">Privacy Policy</a>.</p>
+
+                <div class="sep"><span>or</span></div>
+                <p class="btm">Already have an account? <a href="login.html">Sign in →</a></p>
+
+            </div>
+        </div>
+
+    </div>
+
     <script>
-        async function signup() {
-            const name = document.getElementById("name").value.trim();
-            const email = document.getElementById("email").value.trim().toLowerCase();
-            const password = document.getElementById("password").value;
-            const signupBtn = document.getElementById("signupBtn");
-
-            if (!name || !email || !password) {
-                alert("All fields are required!");
-                return;
-            }
-
-            // Disable button during request
-            signupBtn.disabled = true;
-            signupBtn.textContent = "Creating Account...";
-
-            try {
-                console.log("Attempting signup with:", email);
-                
-                const res = await fetch("http://localhost:5000/api/auth/signup", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ name, email, password })
-                });
-
-                const data = await res.json();
-                console.log("Signup response:", data);
-
-                if (res.ok && data.success) {
-                    alert("Signup successful! Check your email for confirmation.");
-                    window.location.href = "/login";
-                } else {
-                    alert(data.message || "Signup failed!");
-                    signupBtn.disabled = false;
-                    signupBtn.textContent = "Create Account";
-                }
-
-            } catch (error) {
-                alert("Error connecting to server: " + error.message);
-                console.error(error);
-                signupBtn.disabled = false;
-                signupBtn.textContent = "Create Account";
-            }
+        /* ── OVERLAY HANDLERS ─────────────────────────────────────── */
+        function openSignup() {
+            document.getElementById('overlay').style.display = 'none';
+            /* mainPage already visible behind overlay — nothing else needed */
         }
 
-        // Allow Enter key to submit
-        document.getElementById("password").addEventListener("keypress", (e) => {
-            if (e.key === "Enter") {
-                signup();
+        function openLogin() {
+            window.location.href = 'login.html';
+        }
+
+        /* ── AUTO-SKIP OVERLAY if coming from landing page ─────────── */
+        if (new URLSearchParams(window.location.search).has('direct')) {
+            document.getElementById('overlay').style.display = 'none';
+        }
+
+        /* ── ALREADY LOGGED IN ────────────────────────────────────── */
+        if (localStorage.getItem('token')) {
+            window.location.replace('dashboard.html');
+        }
+
+        /* ── BACKEND URL ──────────────────────────────────────────── */
+        var API = (function () {
+            var l = window.location;
+            return l.port === '3000'
+                ? l.protocol + '//' + l.hostname + ':5000/api'
+                : l.protocol + '//' + l.hostname + (l.port ? ':' + l.port : '') + '/api';
+        })();
+
+        /* ── TOAST ────────────────────────────────────────────────── */
+        function toast(type, title, msg, ms) {
+            ms = ms || 4500;
+            var b = document.getElementById('toasts');
+            var t = document.createElement('div');
+            t.className = 'toast ' + (type === 'ok' ? 't-ok' : 't-er');
+            t.style.setProperty('--d', ms + 'ms');
+            t.innerHTML =
+                '<span class="t-ic">' + (type === 'ok' ? '✅' : '❌') + '</span>' +
+                '<div class="t-bd"><div class="t-tl">' + title + '</div><div class="t-ms">' + msg + '</div></div>' +
+                '<button class="t-cl" onclick="this.closest(\'.toast\').remove()">✕</button>';
+            b.appendChild(t);
+            requestAnimationFrame(function () { requestAnimationFrame(function () { t.classList.add('in'); }); });
+            setTimeout(function () { t.classList.add('out'); setTimeout(function () { t.remove(); }, 400); }, ms);
+        }
+
+        /* ── FIELD ERRORS ─────────────────────────────────────────── */
+        function setErr(fid, eid, msg) {
+            document.getElementById(fid).classList.toggle('err', !!msg);
+            document.getElementById(eid).textContent = msg || '';
+        }
+        function showAlert(msg, good) {
+            var b = document.getElementById('alertBox');
+            document.getElementById('alertIco').textContent = good ? '✅' : '⚠️';
+            document.getElementById('alertMsg').textContent = msg;
+            b.className = 'alert on' + (good ? ' ok' : '');
+        }
+        function hideAlert() { document.getElementById('alertBox').className = 'alert'; }
+
+        document.getElementById('name').addEventListener('input', function () { setErr('name', 'nameErr', ''); hideAlert(); });
+        document.getElementById('email').addEventListener('input', function () { setErr('email', 'emailErr', ''); hideAlert(); });
+        document.getElementById('password').addEventListener('input', function () { setErr('password', 'passErr', ''); hideAlert(); });
+
+        /* ── PASSWORD STRENGTH ────────────────────────────────────── */
+        document.getElementById('password').addEventListener('input', function () {
+            var v = this.value, wrap = document.getElementById('strengthWrap'),
+                fill = document.getElementById('strengthFill'), lbl = document.getElementById('strengthLbl');
+            if (!v) { wrap.style.display = 'none'; return; }
+            wrap.style.display = 'block';
+            var s = 0;
+            if (v.length >= 6) s++; if (v.length >= 10) s++; if (/[A-Z]/.test(v)) s++; if (/[0-9]/.test(v)) s++; if (/[^A-Za-z0-9]/.test(v)) s++;
+            var c = ['#ef4444', '#f59e0b', '#f59e0b', '#3b82f6', '#10B981'];
+            var lb = ['Weak', 'Fair', 'Good', 'Strong', 'Very Strong'];
+            fill.style.width = (s / 5 * 100) + '%'; fill.style.background = c[s - 1] || '#ef4444';
+            lbl.textContent = lb[s - 1] || 'Weak'; lbl.style.color = c[s - 1] || '#ef4444';
+        });
+
+        /* ── SIGN UP ──────────────────────────────────────────────── */
+        document.getElementById('signupForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+            hideAlert();
+
+            var name = document.getElementById('name').value.trim(),
+                email = document.getElementById('email').value.trim().toLowerCase(),
+                password = document.getElementById('password').value,
+                btn = document.getElementById('signupBtn'),
+                lbl = document.getElementById('btnLabel'),
+                ico = document.getElementById('btnIcon');
+
+            var ok = true;
+            if (!name || name.length < 2) { setErr('name', 'nameErr', 'Please enter your full name (at least 2 characters)'); ok = false; }
+            if (!email) { setErr('email', 'emailErr', 'Email address is required'); ok = false; }
+            else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setErr('email', 'emailErr', 'Please enter a valid email address'); ok = false; }
+            if (!password) { setErr('password', 'passErr', 'Password is required'); ok = false; }
+            else if (password.length < 6) { setErr('password', 'passErr', 'Password must be at least 6 characters'); ok = false; }
+            if (!ok) return;
+
+            btn.disabled = true; lbl.textContent = 'Creating account…'; ico.innerHTML = '<span class="sp"></span>';
+
+            try {
+                var res = await fetch(API + '/auth/signup', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name: name, email: email, password: password })
+                });
+                var data = await res.json();
+                if (!res.ok) {
+                    showAlert(data.message || 'Signup failed. Please try again.');
+                    btn.disabled = false; lbl.textContent = 'Create Account'; ico.textContent = '→'; return;
+                }
+                localStorage.setItem('token', data.token);
+                localStorage.setItem('user', JSON.stringify(data.user));
+                showAlert('Account created! Welcome, ' + data.user.name.split(' ')[0] + '! 🎉', true);
+                toast('ok', 'Account Created!', 'Welcome to AI Placement, ' + data.user.name.split(' ')[0] + '! 🎉');
+                setTimeout(function () { toast('ok', 'Check Your Inbox', 'A welcome email has been sent to ' + email); }, 1200);
+                setTimeout(function () { window.location.href = 'dashboard.html'; }, 1600);
+            } catch (_) {
+                showAlert('Cannot connect to server. Make sure the backend is running.');
+                btn.disabled = false; lbl.textContent = 'Create Account'; ico.textContent = '→';
             }
         });
     </script>
+
 </body>
+
 </html>

@@ -1,389 +1,1883 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard - AI Placement System</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — AI Placement</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/css/global.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="/assets/js/toast.js"></script>
+  <style>
+    /* ── 8.5" × 11" Page Sizing ── */
+    @page {
+      size: 8.5in 11in;
+      margin: 0;
+    }
 
-    <!-- GLOBAL CSS -->
-    <link rel="stylesheet" href="/assets/css/global.css">
+    html, body {
+      width: 100%;
+      min-height: 100vh;
+      margin: 0;
+      background: #f1f5f9;
+      display: flex;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
 
-    <style>
-        /* Additional Dashboard-Specific Styles */
-        .welcome-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            width: 100%;
-            background: white;
-            padding: 30px;
-            border-radius: 20px;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
-            margin-bottom: 35px;
-            position: relative;
-            overflow: hidden;
-        }
+    .content {
+      flex: 1;
+      margin-left: 260px;
+      min-height: 100vh;
+      padding: 32px 36px;
+      box-sizing: border-box;
+    }
 
-        .welcome-header::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 4px;
-            background: linear-gradient(90deg, #00d4ff 0%, #0066ff 50%, #00d4ff 100%);
-            background-size: 200% 100%;
-            animation: shimmer 3s linear infinite;
-        }
+    @media print {
+      html, body {
+        width: 8.5in;
+        height: 11in;
+      }
+      .content {
+        padding: 16px 20px !important;
+      }
+    }
 
-        @keyframes shimmer {
-            0% { background-position: -200% 0; }
-            100% { background-position: 200% 0; }
-        }
+    /* ── Page animation ── */
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(14px)
+      }
 
-        .welcome-header h1 {
-            font-size: 38px;
-            font-weight: 800;
-            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            letter-spacing: -1px;
-            margin: 0;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
+      to {
+        opacity: 1;
+        transform: translateY(0)
+      }
+    }
 
-        .wave-emoji {
-            display: inline-block;
-            animation: wave 2s ease-in-out infinite;
-            transform-origin: 70% 70%;
-        }
+    .fade-in {
+      animation: fadeUp 0.45s ease both;
+    }
 
-        @keyframes wave {
-            0%, 100% { transform: rotate(0deg); }
-            10%, 30% { transform: rotate(14deg); }
-            20%, 40% { transform: rotate(-8deg); }
-            50% { transform: rotate(14deg); }
-            60% { transform: rotate(0deg); }
-        }
+    .delay-1 {
+      animation-delay: .05s
+    }
 
-        .refresh-btn {
-            background: linear-gradient(135deg, #00d4ff 0%, #0066ff 100%);
-            color: white;
-            padding: 14px 28px;
-            border: none;
-            border-radius: 12px;
-            font-size: 15px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            box-shadow: 0 4px 16px rgba(0, 102, 255, 0.3);
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
+    .delay-2 {
+      animation-delay: .10s
+    }
 
-        .refresh-btn:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 8px 24px rgba(0, 102, 255, 0.4);
-        }
+    .delay-3 {
+      animation-delay: .15s
+    }
 
-        .refresh-btn:active {
-            transform: translateY(-1px);
-        }
+    .delay-4 {
+      animation-delay: .20s
+    }
 
-        .refresh-icon {
-            display: inline-block;
-            transition: transform 0.5s ease;
-        }
+    .delay-5 {
+      animation-delay: .25s
+    }
 
-        .refresh-btn:hover .refresh-icon {
-            transform: rotate(180deg);
-        }
+    .delay-6 {
+      animation-delay: .30s
+    }
 
-        .dashboard-row {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-            gap: 24px;
-            margin-bottom: 35px;
-        }
+    /* ── Welcome Hero ── */
+    .welcome-hero {
+      background: linear-gradient(135deg, #10B981 0%, #059669 55%, #047857 100%);
+      border-radius: 20px;
+      padding: 26px 30px;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 24px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 10px 32px rgba(16, 185, 129, 0.28);
+    }
 
-        .dash-card {
-            background: white;
-            padding: 28px;
-            border-radius: 18px;
-            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
-            border: 1px solid rgba(0, 0, 0, 0.05);
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            position: relative;
-            overflow: hidden;
-        }
+    .welcome-hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Ccircle cx='40' cy='40' r='30'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") repeat;
+      pointer-events: none;
+    }
 
-        .dash-card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 4px;
-            background: linear-gradient(90deg, #00d4ff 0%, #0066ff 100%);
-            transform: scaleX(0);
-            transition: transform 0.3s ease;
-        }
+    /* floating decorative circles */
+    .welcome-hero::after {
+      content: '';
+      position: absolute;
+      width: 280px;
+      height: 280px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.04);
+      top: -80px;
+      right: -60px;
+      pointer-events: none;
+    }
 
-        .dash-card:hover {
-            transform: translateY(-8px);
-            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.15);
-            border-color: rgba(0, 212, 255, 0.3);
-        }
+    .hero-left {
+      position: relative;
+    }
 
-        .dash-card:hover::before {
-            transform: scaleX(1);
-        }
+    .hero-greeting {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.7);
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
 
-        .dash-card h3 {
-            margin-bottom: 12px;
-            font-size: 14px;
-            font-weight: 600;
-            color: #7f8c8d;
-            text-transform: uppercase;
-            letter-spacing: 0.8px;
-        }
+    .hero-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #a7f3d0;
+      animation: blink 2s ease-in-out infinite;
+    }
 
-        .dash-card p {
-            font-size: 36px;
-            font-weight: 800;
-            margin: 8px 0 12px 0;
-            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            line-height: 1.2;
-        }
+    @keyframes blink {
 
-        .dash-card small {
-            color: #95a5a6;
-            font-size: 13px;
-            font-weight: 500;
-        }
+      0%,
+      100% {
+        opacity: 1
+      }
 
-        /* Color variants for different cards */
-        .dash-card:nth-child(1)::before {
-            background: linear-gradient(90deg, #00d4ff 0%, #0066ff 100%);
-        }
+      50% {
+        opacity: 0.4
+      }
+    }
 
-        .dash-card:nth-child(2)::before {
-            background: linear-gradient(90deg, #10b981 0%, #059669 100%);
-        }
+    .hero-title {
+      font-size: 24px;
+      font-weight: 900;
+      color: #fff;
+      letter-spacing: -0.8px;
+      line-height: 1.2;
+      margin-bottom: 5px;
+    }
 
-        .dash-card:nth-child(3)::before {
-            background: linear-gradient(90deg, #f59e0b 0%, #d97706 100%);
-        }
+    .wave {
+      display: inline-block;
+      animation: wave 2s ease-in-out infinite;
+      transform-origin: 70% 70%;
+    }
 
-        .dash-card:nth-child(4)::before {
-            background: linear-gradient(90deg, #ef4444 0%, #dc2626 100%);
-        }
+    @keyframes wave {
 
-        .skills-box {
-            background: white;
-            padding: 40px;
-            border-radius: 20px;
-            border-left: 5px solid #00d4ff;
-            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08);
-            position: relative;
-            overflow: hidden;
-        }
+      0%,
+      100% {
+        transform: rotate(0)
+      }
 
-        .skills-box::after {
-            content: '';
-            position: absolute;
-            top: -50%;
-            right: -50%;
-            width: 200%;
-            height: 200%;
-            background: radial-gradient(circle, rgba(0, 212, 255, 0.05) 0%, transparent 70%);
-            pointer-events: none;
-        }
+      10%,
+      30% {
+        transform: rotate(14deg)
+      }
 
-        .skills-box h2 {
-            font-size: 28px;
-            margin-bottom: 30px;
-            font-weight: 800;
-            color: #2c3e50;
-            letter-spacing: -0.5px;
-            padding-bottom: 15px;
-            border-bottom: 2px solid #e0e6ed;
-        }
+      20%,
+      40% {
+        transform: rotate(-8deg)
+      }
 
-        .skills-box h3 {
-            margin-top: 25px;
-            margin-bottom: 12px;
-            font-size: 18px;
-            font-weight: 700;
-            color: #34495e;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
+      50% {
+        transform: rotate(14deg)
+      }
 
-        .skills-box p {
-            color: #5a6c7d;
-            font-size: 15px;
-            line-height: 1.8;
-            background: #f8f9fa;
-            padding: 16px 20px;
-            border-radius: 12px;
-            border: 1px solid #e0e6ed;
-        }
+      60% {
+        transform: rotate(0)
+      }
+    }
 
-        /* Loading state animation */
-        @keyframes pulse {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.5; }
-        }
+    .hero-sub {
+      font-size: 14.5px;
+      color: rgba(255, 255, 255, 0.75);
+    }
 
-        .loading {
-            animation: pulse 1.5s ease-in-out infinite;
-        }
+    /* Hero quick stats */
+    .hero-stats {
+      display: flex;
+      gap: 16px;
+      margin-top: 14px;
+      position: relative;
+    }
 
-        /* Fade in animation */
-        .fade-in {
-            animation: fadeIn 0.5s ease-in-out;
-        }
+    .hstat {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 10px;
+      padding: 8px 14px;
+      backdrop-filter: blur(10px);
+    }
 
-        @keyframes fadeIn {
-            from { 
-                opacity: 0; 
-                transform: translateY(20px); 
-            }
-            to { 
-                opacity: 1; 
-                transform: translateY(0); 
-            }
-        }
-    </style>
+    .hstat-val {
+      font-size: 17px;
+      font-weight: 900;
+      color: #fff;
+      letter-spacing: -0.5px;
+    }
+
+    .hstat-lbl {
+      font-size: 10px;
+      color: rgba(255, 255, 255, 0.65);
+      font-weight: 600;
+      margin-top: 1px;
+    }
+
+    /* Hero actions */
+    .hero-right {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      align-items: flex-end;
+      position: relative;
+    }
+
+    .btn-glass {
+      padding: 11px 22px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 13.5px;
+      font-weight: 700;
+      border-radius: 10px;
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      cursor: pointer;
+      transition: all 0.22s ease;
+      backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .btn-glass:hover {
+      background: rgba(255, 255, 255, 0.24);
+      border-color: rgba(255, 255, 255, 0.55);
+    }
+
+    .btn-solid-white {
+      padding: 11px 22px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 13.5px;
+      font-weight: 700;
+      border-radius: 10px;
+      border: none;
+      background: #fff;
+      color: #059669;
+      cursor: pointer;
+      transition: all 0.22s ease;
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.15);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .btn-solid-white:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 7px 18px rgba(0, 0, 0, 0.18);
+    }
+
+    .btn-solid-white:disabled {
+      opacity: 0.7;
+      cursor: wait;
+      transform: none;
+    }
+
+    /* ── KPI Cards ── */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .kpi-card {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 8px 12px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+      cursor: default;
+    }
+
+    .kpi-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.3s ease;
+    }
+
+    .kpi-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.1);
+    }
+
+    .kpi-card:hover::before {
+      transform: scaleX(1);
+    }
+
+    .kpi-card.green::before {
+      background: linear-gradient(90deg, #10B981, #059669);
+    }
+
+    .kpi-card.blue::before {
+      background: linear-gradient(90deg, #3b82f6, #2563eb);
+    }
+
+    .kpi-card.amber::before {
+      background: linear-gradient(90deg, #f59e0b, #d97706);
+    }
+
+    .kpi-card.purple::before {
+      background: linear-gradient(90deg, #8b5cf6, #7c3aed);
+    }
+
+    .kpi-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 4px;
+    }
+
+    .kpi-label {
+      font-size: 10px;
+      font-weight: 700;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+    }
+
+    .kpi-icon {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+    }
+
+    .kpi-icon.green {
+      background: linear-gradient(135deg, #d1fae5, #a7f3d0);
+    }
+
+    .kpi-icon.blue {
+      background: linear-gradient(135deg, #dbeafe, #bfdbfe);
+    }
+
+    .kpi-icon.amber {
+      background: linear-gradient(135deg, #fef3c7, #fde68a);
+    }
+
+    .kpi-icon.purple {
+      background: linear-gradient(135deg, #ede9fe, #ddd6fe);
+    }
+
+    .kpi-value {
+      font-size: 18px;
+      font-weight: 900;
+      color: #0f172a;
+      letter-spacing: -1px;
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+
+    .kpi-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 99px;
+    }
+
+    .kpi-badge.up {
+      background: #d1fae5;
+      color: #065f46;
+    }
+
+    .kpi-badge.down {
+      background: #fef2f2;
+      color: #b91c1c;
+    }
+
+    .kpi-badge.neutral {
+      background: #f1f5f9;
+      color: #475569;
+    }
+
+    /* Sparkline mini canvas in kpi card */
+
+    /* ── Section header ── */
+    .sec-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .sec-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sec-title-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #10B981, #059669);
+    }
+
+    .sec-action {
+      font-size: 13px;
+      font-weight: 600;
+      color: #10B981;
+      text-decoration: none;
+      cursor: pointer;
+      background: none;
+      border: none;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .sec-action:hover {
+      text-decoration: underline;
+    }
+
+    /* ── Charts row ── */
+    .charts-row {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .chart-card {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 18px;
+      padding: 18px 20px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+    }
+
+    .chart-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+
+    .chart-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .chart-subtitle {
+      font-size: 11.5px;
+      color: #94a3b8;
+      margin-bottom: 12px;
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 5px;
+    }
+
+    .filt {
+      padding: 5px 11px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 11.5px;
+      font-weight: 600;
+      border-radius: 7px;
+      border: 1px solid #e2e8f0;
+      background: #fff;
+      color: #64748b;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .filt.active,
+    .filt:hover {
+      background: #d1fae5;
+      border-color: #a7f3d0;
+      color: #065f46;
+    }
+
+    .chart-wrap {
+      position: relative;
+      height: 130px;
+    }
+
+    .chart-wrap-sm {
+      position: relative;
+      height: 130px;
+    }
+
+    /* chart legend row */
+    .chart-legend {
+      display: flex;
+      gap: 14px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #64748b;
+    }
+
+    .legend-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* ── Middle row: radar + bar ── */
+    .mid-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    /* ── Readiness meter ── */
+    .readiness-card {
+      background: linear-gradient(160deg, #0f172a 0%, #1e293b 100%);
+      border-radius: 16px;
+      padding: 20px 22px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    .readiness-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at top right, rgba(16, 185, 129, 0.12) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    .readiness-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.7);
+      margin-bottom: 14px;
+      position: relative;
+    }
+
+    /* ring + bars side by side */
+    .readiness-body {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .ring-fill {
+      fill: none;
+      stroke-width: 10;
+      stroke-linecap: round;
+      stroke: url(#ringGrad);
+      stroke-dasharray: 314;
+      stroke-dashoffset: 314;
+      transition: stroke-dashoffset 1.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .ring-bg {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.08);
+      stroke-width: 10;
+    }
+
+    .ring-val {
+      font-size: 18px;
+      font-weight: 900;
+      color: #fff;
+      letter-spacing: -1px;
+    }
+
+    .ring-lbl {
+      font-size: 9px;
+      color: rgba(255, 255, 255, 0.5);
+      font-weight: 600;
+      margin-top: 1px;
+    }
+
+    .readiness-ring-wrap {
+      position: relative;
+      width: 90px;
+      height: 90px;
+      flex-shrink: 0;
+    }
+
+    .readiness-ring-wrap svg {
+      transform: rotate(-90deg);
+      display: block;
+      width: 90px;
+      height: 90px;
+    }
+
+    .ring-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .readiness-bars {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      position: relative;
+    }
+
+    .rbar-row {}
+
+    .rbar-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .rbar-name {
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    .rbar-pct {
+      color: #10B981;
+    }
+
+    .rbar-track {
+      height: 5px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .rbar-fill {
+      height: 100%;
+      border-radius: 99px;
+      transition: width 1.2s ease;
+    }
+
+    /* ── Job Match Pipeline ── */
+    .pipeline-card {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 18px;
+      padding: 18px 20px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+    }
+
+    .pipeline-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .pipe-step {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 11px;
+      border: 1px solid #f1f5f9;
+      background: #fafafa;
+      transition: all 0.2s;
+      cursor: default;
+    }
+
+    .pipe-step:hover {
+      border-color: #a7f3d0;
+      background: #f0fdf4;
+    }
+
+    .pipe-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      flex-shrink: 0;
+    }
+
+    .pipe-info {
+      flex: 1;
+    }
+
+    .pipe-name {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 2px;
+    }
+
+    .pipe-sub {
+      font-size: 12px;
+      color: #64748b;
+    }
+
+    .pipe-count {
+      font-size: 18px;
+      font-weight: 900;
+      color: #10B981;
+      letter-spacing: -0.5px;
+    }
+
+    .pipe-bar-wrap {
+      margin-top: 6px;
+    }
+
+    .pipe-track {
+      height: 4px;
+      background: #f1f5f9;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .pipe-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #10B981, #059669);
+      transition: width 1s ease;
+    }
+
+    /* ── Bottom row ── */
+    .bottom-row {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .panel-card {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 18px;
+      padding: 18px 20px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+    }
+
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .panel-head h3 {
+      font-size: 15px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    /* Activity */
+    .activity-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 11px 0;
+      border-bottom: 1px solid #f8fafc;
+    }
+
+    .activity-item:last-child {
+      border-bottom: none;
+    }
+
+    .act-dot {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+
+    .act-dot.success {
+      background: #d1fae5;
+    }
+
+    .act-dot.info {
+      background: #dbeafe;
+    }
+
+    .act-dot.warning {
+      background: #fef3c7;
+    }
+
+    .act-dot.error {
+      background: #fef2f2;
+    }
+
+    .act-text {
+      font-size: 13.5px;
+      color: #334155;
+      font-weight: 500;
+      margin-bottom: 2px;
+    }
+
+    .act-time {
+      font-size: 11.5px;
+      color: #94a3b8;
+    }
+
+    .act-badge {
+      margin-left: auto;
+      padding: 2px 9px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      align-self: flex-start;
+      margin-top: 2px;
+    }
+
+    /* Skills panel */
+    .skills-section {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .skill-row {}
+
+    .skill-row-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .skill-name-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .skill-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .skill-lvl {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 99px;
+    }
+
+    .skill-lvl.expert {
+      background: #d1fae5;
+      color: #065f46;
+    }
+
+    .skill-lvl.mid {
+      background: #dbeafe;
+      color: #1e40af;
+    }
+
+    .skill-lvl.beginner {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .skill-pct {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #10B981;
+    }
+
+    .sk-track {
+      height: 6px;
+      background: #f1f5f9;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .sk-fill {
+      height: 100%;
+      border-radius: 99px;
+      transition: width 1.1s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* ── Quick actions row ── */
+    .quick-actions {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .qa-card {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      text-align: center;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.25s ease;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .qa-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.1);
+      border-color: #a7f3d0;
+    }
+
+    .qa-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+
+    .qa-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .qa-sub {
+      font-size: 11px;
+      color: #94a3b8;
+    }
+
+    /* ── Insight banner ── */
+    .insight-banner {
+      background: linear-gradient(135deg, #f0fdf4, #dcfce7);
+      border: 1.5px solid #a7f3d0;
+      border-radius: 14px;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .ib-ico {
+      font-size: 26px;
+      flex-shrink: 0;
+    }
+
+    .ib-text {
+      flex: 1;
+      font-size: 13.5px;
+      color: #065f46;
+      line-height: 1.6;
+    }
+
+    .ib-text strong {
+      font-weight: 800;
+    }
+
+    .ib-btn {
+      padding: 9px 18px;
+      background: linear-gradient(135deg, #10B981, #059669);
+      color: #fff;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      border: none;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+
+    .ib-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35);
+    }
+
+    /* ── Responsive ── */
+    @media (max-width:1200px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .charts-row {
+        grid-template-columns: 1fr;
+      }
+
+      .mid-row {
+        grid-template-columns: 1fr;
+      }
+
+      .bottom-row {
+        grid-template-columns: 1fr;
+      }
+
+      .quick-actions {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width:640px) {
+      .welcome-hero {
+        flex-direction: column;
+      }
+
+      .hero-right {
+        align-items: stretch;
+        width: 100%;
+      }
+
+      .hero-stats {
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .kpi-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .quick-actions {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .content {
+        margin-left: 0;
+        padding: 20px 16px;
+      }
+    }
+  </style>
 </head>
+
 <body>
 
-<!-- SIDEBAR -->
-<div id="sidebar-container"></div>
-<script>
-    fetch("/sidebar.html")
-        .then(res => res.text())
-        .then(html => document.getElementById("sidebar-container").innerHTML = html);
-</script>
+  <div id="sidebar-container"></div>
+  <script>
+    fetch("/sidebar.html").then(r => r.text()).then(h => document.getElementById("sidebar-container").innerHTML = h)
+      .catch(() => console.warn('Sidebar: serve via local server, not file://'));
+  </script>
 
-<!-- CONTENT AREA -->
-<div class="content fade-in">
+  <div class="content">
 
-    <!-- WELCOME HEADER -->
-    <div class="welcome-header">
-        <h1>
-            Welcome<span class="wave-emoji">👋</span>
+    <!-- ═══ WELCOME HERO ═══ -->
+    <div class="welcome-hero fade-in">
+      <div class="hero-left">
+        <div class="hero-greeting">
+          <div class="hero-dot"></div>
+          <span id="greetTime">Good morning</span> · Today's Overview
+        </div>
+        <h1 class="hero-title">
+          <span class="wave">👋</span> Welcome back, <span id="wName">Student</span>!
         </h1>
-
-        <!-- REFRESH BUTTON -->
-        <button id="refreshBtn" class="refresh-btn">
-            <span class="refresh-icon">🔄</span>
-            <span>Refresh</span>
+        <p class="hero-sub">Your AI-powered career dashboard is ready. Let's track your progress.</p>
+        <div class="hero-stats">
+          <div class="hstat">
+            <div class="hstat-val" id="hResume">—</div>
+            <div class="hstat-lbl">Resume</div>
+          </div>
+          <div class="hstat">
+            <div class="hstat-val" id="hScore">—</div>
+            <div class="hstat-lbl">Readiness</div>
+          </div>
+          <div class="hstat">
+            <div class="hstat-val" id="hSkills">0</div>
+            <div class="hstat-lbl">Skills</div>
+          </div>
+          <div class="hstat">
+            <div class="hstat-val" id="hJobs">0</div>
+            <div class="hstat-lbl">Matches</div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-right">
+        <button class="btn-glass" id="refreshBtn">
+          <span id="refreshIco">🔄</span> Refresh
         </button>
+        <button class="btn-solid-white" id="exportBtn" onclick="exportReport()">
+          📥 Export Report
+        </button>
+      </div>
     </div>
 
-    <!-- DASHBOARD CARDS -->
-    <div class="dashboard-row">
+    <!-- ═══ AI INSIGHT BANNER ═══ -->
+    <div class="insight-banner fade-in delay-1" id="insightBanner">
+      <div class="ib-ico">🤖</div>
+      <div class="ib-text" id="insightText">
+        <strong>AI Insight:</strong> Upload your resume to unlock personalized job matching, skill gap analysis, and
+        readiness scoring.
+      </div>
+      <button class="ib-btn" onclick="window.location.href='resume-upload.html'">Get Started →</button>
+    </div>
 
-        <div class="dash-card">
-            <h3>Resume Status</h3>
-            <p id="resumeStatus">Not Uploaded</p>
-            <small>Status of your uploaded resume</small>
-        </div>
+    <!-- ═══ KPI CARDS ═══ -->
+    <div class="kpi-grid">
 
-        <div class="dash-card">
-            <h3>Readiness Score</h3>
-            <p id="readinessScore">--%</p>
-            <small>AI readiness evaluation</small>
+      <div class="kpi-card green fade-in delay-1">
+        <div class="kpi-top">
+          <span class="kpi-label">Readiness Score</span>
+          <div class="kpi-icon green">⚡</div>
         </div>
+        <div class="kpi-value" id="readinessScore">—</div>
+        <span class="kpi-badge up" id="readinessBadge">↑ Getting better</span>
+      </div>
 
-        <div class="dash-card">
-            <h3>Matched Jobs</h3>
-            <p id="matchedJobs">0</p>
-            <small>Based on detected skills</small>
+      <div class="kpi-card blue fade-in delay-2">
+        <div class="kpi-top">
+          <span class="kpi-label">Skills Detected</span>
+          <div class="kpi-icon blue">🧩</div>
         </div>
+        <div class="kpi-value" id="skillsCount">0</div>
+        <span class="kpi-badge up" id="skillsBadge">↑ From resume</span>
+      </div>
 
-        <div class="dash-card">
-            <h3>Skill Gap</h3>
-            <p id="skillGap">0</p>
-            <small>Missing Skills</small>
+      <div class="kpi-card amber fade-in delay-3">
+        <div class="kpi-top">
+          <span class="kpi-label">Job Matches</span>
+          <div class="kpi-icon amber">💼</div>
         </div>
+        <div class="kpi-value" id="matchedJobs">0</div>
+        <span class="kpi-badge up">↑ Based on skills</span>
+      </div>
+
+      <div class="kpi-card purple fade-in delay-4">
+        <div class="kpi-top">
+          <span class="kpi-label">Skill Gaps</span>
+          <div class="kpi-icon purple">📈</div>
+        </div>
+        <div class="kpi-value" id="skillGap">0</div>
+        <span class="kpi-badge neutral" id="gapBadge">Gaps to close</span>
+      </div>
 
     </div>
 
-    <!-- SKILLS BREAKDOWN -->
-    <div class="skills-box">
-        <h2>Skills Breakdown</h2>
+    <!-- ═══ CHARTS ROW ═══ -->
+    <div class="charts-row fade-in delay-2">
 
-        <h3>✔️ Skills Found</h3>
-        <p id="skillsFound">None</p>
+      <!-- Line chart: Skill progress -->
+      <div class="chart-card">
+        <div class="chart-top">
+          <div>
+            <div class="chart-title">Skill Progress Over Time</div>
+            <div class="chart-subtitle">Skills learned per day this week</div>
+          </div>
+          <div class="filter-row" id="timeFilters">
+            <button class="filt active" data-period="7d">7D</button>
+            <button class="filt" data-period="1m">1M</button>
+            <button class="filt" data-period="3m">3M</button>
+            <button class="filt" data-period="1y">1Y</button>
+          </div>
+        </div>
+        <div class="chart-wrap"><canvas id="progressChart"></canvas></div>
+        <div class="chart-legend">
+          <div class="legend-item">
+            <div class="legend-dot" style="background:#10B981"></div>Skills Learned
+          </div>
+          <div class="legend-item">
+            <div class="legend-dot" style="background:#3b82f6"></div>Practice Sessions
+          </div>
+        </div>
+      </div>
 
-        <h3 style="margin-top:20px;">❌ Missing Skills</h3>
-        <p id="skillsMissing">None</p>
+      <!-- Doughnut: Skill distribution -->
+      <div class="chart-card">
+        <div class="chart-top">
+          <div>
+            <div class="chart-title">Skill Distribution</div>
+            <div class="chart-subtitle">By category</div>
+          </div>
+        </div>
+        <div class="chart-wrap-sm"><canvas id="skillsChart"></canvas></div>
+      </div>
+
     </div>
 
-</div>
+    <!-- ═══ MID ROW: Readiness Meter + Job Pipeline ═══ -->
+    <div class="mid-row fade-in delay-3">
 
+      <!-- Readiness ring + breakdown bars -->
+      <div class="readiness-card">
+        <div class="readiness-title">📊 Career Readiness Breakdown</div>
+        <div class="readiness-body">
 
-<!-- ================================================================= -->
-<!-- FINAL DASHBOARD LOGIC — EVERYTHING FIXED, NOTHING ELSE CHANGED -->
-<!-- ================================================================= -->
-<script>
+          <!-- Ring -->
+          <div class="readiness-ring-wrap">
+            <svg width="90" height="90" viewBox="0 0 120 120">
+              <defs>
+                <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" style="stop-color:#10B981" />
+                  <stop offset="100%" style="stop-color:#34d399" />
+                </linearGradient>
+              </defs>
+              <circle class="ring-bg" cx="60" cy="60" r="50" />
+              <circle class="ring-fill" id="ringFill" cx="60" cy="60" r="50" />
+            </svg>
+            <div class="ring-center">
+              <div class="ring-val" id="ringVal">—</div>
+              <div class="ring-lbl">Overall</div>
+            </div>
+          </div>
 
-// 🔵 Load all dashboard values from LocalStorage
-function loadDashboard() {
+          <!-- Bars -->
+          <div class="readiness-bars" id="readinessBars">
+            <div class="rbar-row">
+              <div class="rbar-top"><span class="rbar-name">Resume Quality</span><span class="rbar-pct" id="bar-resume">0%</span></div>
+              <div class="rbar-track"><div class="rbar-fill" id="rfill-resume" style="width:0%;background:linear-gradient(90deg,#10B981,#059669)"></div></div>
+            </div>
+            <div class="rbar-row">
+              <div class="rbar-top"><span class="rbar-name">Skills Coverage</span><span class="rbar-pct" id="bar-skills">0%</span></div>
+              <div class="rbar-track"><div class="rbar-fill" id="rfill-skills" style="width:0%;background:linear-gradient(90deg,#3b82f6,#2563eb)"></div></div>
+            </div>
+            <div class="rbar-row">
+              <div class="rbar-top"><span class="rbar-name">Interview Readiness</span><span class="rbar-pct" id="bar-interview">0%</span></div>
+              <div class="rbar-track"><div class="rbar-fill" id="rfill-interview" style="width:0%;background:linear-gradient(90deg,#f59e0b,#d97706)"></div></div>
+            </div>
+            <div class="rbar-row">
+              <div class="rbar-top"><span class="rbar-name">Job Match Strength</span><span class="rbar-pct" id="bar-job">0%</span></div>
+              <div class="rbar-track"><div class="rbar-fill" id="rfill-job" style="width:0%;background:linear-gradient(90deg,#8b5cf6,#7c3aed)"></div></div>
+            </div>
+          </div>
 
-    const status = localStorage.getItem("resume_status") || "Not Uploaded";
-    const found = JSON.parse(localStorage.getItem("skills_found") || "[]");
-    const missing = JSON.parse(localStorage.getItem("skills_missing") || "[]");
-    const score = localStorage.getItem("readiness_score") || "--";
+        </div>
+      </div>
 
-    document.getElementById("resumeStatus").innerText = status;
-    document.getElementById("readinessScore").innerText = score + "%";
-    document.getElementById("matchedJobs").innerText = "0"; // optional future feature
-    document.getElementById("skillGap").innerText = missing.length;
+      <!-- Job match pipeline -->
+      <div class="pipeline-card">
+        <div class="sec-header" style="margin-bottom:18px">
+          <div class="sec-title">
+            <div class="sec-title-dot"></div>Job Match Pipeline
+          </div>
+          <a class="sec-action" href="job-match.html">View All →</a>
+        </div>
+        <div class="pipeline-steps" id="pipelineSteps">
 
-    document.getElementById("skillsFound").innerText =
-        found.length ? found.join(", ") : "None";
+          <div class="pipe-step">
+            <div class="pipe-icon" style="background:linear-gradient(135deg,#d1fae5,#a7f3d0)">📄</div>
+            <div class="pipe-info">
+              <div class="pipe-name">Resume Analyzed</div>
+              <div class="pipe-sub">Profile complete</div>
+              <div class="pipe-bar-wrap">
+                <div class="pipe-track">
+                  <div class="pipe-fill" id="pipe1" style="width:0%"></div>
+                </div>
+              </div>
+            </div>
+            <div class="pipe-count" id="pCount1">0%</div>
+          </div>
 
-    document.getElementById("skillsMissing").innerText =
-        missing.length ? missing.join(", ") : "None";
-}
+          <div class="pipe-step">
+            <div class="pipe-icon" style="background:linear-gradient(135deg,#dbeafe,#bfdbfe)">🧩</div>
+            <div class="pipe-info">
+              <div class="pipe-name">Skills Matched</div>
+              <div class="pipe-sub">vs job requirements</div>
+              <div class="pipe-bar-wrap">
+                <div class="pipe-track">
+                  <div class="pipe-fill" id="pipe2" style="width:0%"></div>
+                </div>
+              </div>
+            </div>
+            <div class="pipe-count" id="pCount2">0%</div>
+          </div>
 
-// Load on page open
-loadDashboard();
+          <div class="pipe-step">
+            <div class="pipe-icon" style="background:linear-gradient(135deg,#fef3c7,#fde68a)">🎯</div>
+            <div class="pipe-info">
+              <div class="pipe-name">ATS Score</div>
+              <div class="pipe-sub">Applicant tracking</div>
+              <div class="pipe-bar-wrap">
+                <div class="pipe-track">
+                  <div class="pipe-fill" id="pipe3" style="width:0%"></div>
+                </div>
+              </div>
+            </div>
+            <div class="pipe-count" id="pCount3">0%</div>
+          </div>
 
+          <div class="pipe-step">
+            <div class="pipe-icon" style="background:linear-gradient(135deg,#ede9fe,#ddd6fe)">🎤</div>
+            <div class="pipe-info">
+              <div class="pipe-name">Interview Score</div>
+              <div class="pipe-sub">Mock performance</div>
+              <div class="pipe-bar-wrap">
+                <div class="pipe-track">
+                  <div class="pipe-fill" id="pipe4" style="width:0%"></div>
+                </div>
+              </div>
+            </div>
+            <div class="pipe-count" id="pCount4">0%</div>
+          </div>
 
-// 🔵 FULL WORKING REFRESH BUTTON
-document.getElementById("refreshBtn").addEventListener("click", () => {
+        </div>
+      </div>
 
-    // Add visual feedback
-    const btn = document.getElementById("refreshBtn");
-    btn.classList.add("loading");
-    
-    // Only clears resume analysis values
-    localStorage.removeItem("resume_status");
-    localStorage.removeItem("skills_found");
-    localStorage.removeItem("skills_missing");
-    localStorage.removeItem("readiness_score");
+    </div>
 
-    // Reload UI with default values after brief delay for visual feedback
+    <!-- ═══ RADAR + BAR CHARTS ═══ -->
+    <div class="charts-row fade-in delay-4" style="margin-bottom:24px">
+
+      <!-- Bar chart: skill categories -->
+      <div class="chart-card">
+        <div class="chart-top">
+          <div>
+            <div class="chart-title">Skills by Category</div>
+            <div class="chart-subtitle">Number of skills detected per domain</div>
+          </div>
+        </div>
+        <div class="chart-wrap"><canvas id="categoryChart"></canvas></div>
+      </div>
+
+      <!-- Radar chart: competency -->
+      <div class="chart-card">
+        <div class="chart-top">
+          <div>
+            <div class="chart-title">Competency Radar</div>
+            <div class="chart-subtitle">Your strength across dimensions</div>
+          </div>
+        </div>
+        <div class="chart-wrap-sm"><canvas id="radarChart"></canvas></div>
+      </div>
+
+    </div>
+
+    <!-- ═══ QUICK ACTIONS ═══ -->
+    <div class="quick-actions fade-in delay-3">
+      <a class="qa-card" href="resume-upload.html">
+        <div class="qa-icon" style="background:linear-gradient(135deg,#d1fae5,#a7f3d0)">📄</div>
+        <div class="qa-label">Upload Resume</div>
+        <div class="qa-sub">AI skill extraction</div>
+      </a>
+      <a class="qa-card" href="skill-gap.html">
+        <div class="qa-icon" style="background:linear-gradient(135deg,#dbeafe,#bfdbfe)">📈</div>
+        <div class="qa-label">Skill Gap</div>
+        <div class="qa-sub">Find what's missing</div>
+      </a>
+      <a class="qa-card" href="interview-prep.html">
+        <div class="qa-icon" style="background:linear-gradient(135deg,#fef3c7,#fde68a)">🎤</div>
+        <div class="qa-label">Mock Interview</div>
+        <div class="qa-sub">Practice & improve</div>
+      </a>
+      <a class="qa-card" href="learning-roadmap.html">
+        <div class="qa-icon" style="background:linear-gradient(135deg,#ede9fe,#ddd6fe)">🗺️</div>
+        <div class="qa-label">Learning Path</div>
+        <div class="qa-sub">Curated courses</div>
+      </a>
+    </div>
+
+    <!-- ═══ BOTTOM: Activity + Skills ═══ -->
+    <div class="bottom-row fade-in delay-5">
+
+      <!-- Activity feed -->
+      <div class="panel-card">
+        <div class="panel-head">
+          <h3>🕐 Recent Activity</h3>
+          <span class="sec-action">View All →</span>
+        </div>
+        <div id="activityFeed"></div>
+      </div>
+
+      <!-- Top skills -->
+      <div class="panel-card">
+        <div class="panel-head">
+          <h3>🧩 Your Top Skills</h3>
+          <button
+            style="padding:6px 14px;font-family:'Plus Jakarta Sans',sans-serif;font-size:12px;font-weight:700;border-radius:8px;border:1.5px solid #a7f3d0;background:#d1fae5;color:#065f46;cursor:pointer;"
+            onclick="window.location.href='resume-upload.html'">+ Upload Resume</button>
+        </div>
+        <div class="skills-section" id="skillsSection">
+          <div style="text-align:center;padding:28px 0;color:#94a3b8;font-size:13.5px;font-style:italic">
+            Upload your resume to detect skills automatically
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </div><!-- end content -->
+
+  <script>
+    // ── Helpers ───────────────────────────────────────────────────
+    function getData(key, fallback) {
+      try { return JSON.parse(localStorage.getItem(key) || JSON.stringify(fallback)); }
+      catch (e) { return fallback; }
+    }
+
+    function animCount(el, target, suffix = '', duration = 1000) {
+      const start = Date.now();
+      const from = 0;
+      const tick = () => {
+        const elapsed = Date.now() - start;
+        const progress = Math.min(elapsed / duration, 1);
+        const ease = 1 - Math.pow(1 - progress, 3);
+        el.textContent = Math.round(from + (target - from) * ease) + suffix;
+        if (progress < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }
+
+    // ── Load user ─────────────────────────────────────────────────
+    const user = getData('user', {});
+    if (user.name) document.getElementById('wName').textContent = user.name.split(' ')[0];
+
+    // Greeting
+    const hr = new Date().getHours();
+    document.getElementById('greetTime').textContent =
+      hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
+
+    // ── Load data ─────────────────────────────────────────────────
+    const resumeStatus = localStorage.getItem('resume_status') || 'Not Uploaded';
+    const scoreRaw = localStorage.getItem('readiness_score');
+    const score = scoreRaw ? parseInt(scoreRaw) : 0;
+    const found = getData('skills_found', []);
+    const missing = getData('skills_missing', []);
+    const analysis = getData('resume_analysis', {});
+    const iStats = getData('interviewStats', { total: 0, avgScore: 0, questions: 0 });
+    const matchedJobs = found.length > 0 ? Math.max(found.length - 2, 3) : 0;
+    const atsScore = analysis.ats || (score ? Math.min(98, score + 5) : 0);
+
+    // ── Hero quick stats ──────────────────────────────────────────
+    document.getElementById('hResume').textContent = resumeStatus === 'Analyzed' ? '✅' : '—';
+    document.getElementById('hScore').textContent = score ? score + '%' : '—';
+    document.getElementById('hSkills').textContent = found.length;
+    document.getElementById('hJobs').textContent = matchedJobs;
+
+    // ── AI Insight banner ─────────────────────────────────────────
+    if (score > 0) {
+      const roleMatch = analysis.role_match || 'Software Developer';
+      const tips = score >= 75
+        ? `You're <strong>${score}% ready</strong> for placement as a <strong>${roleMatch}</strong>. ${matchedJobs} jobs match your profile — apply now!`
+        : `You're <strong>${score}% ready</strong>. Close <strong>${missing.length} skill gaps</strong> to unlock more job matches and boost your readiness.`;
+      document.getElementById('insightText').innerHTML = `<strong>🤖 AI Insight:</strong> ${tips}`;
+      document.querySelector('#insightBanner .ib-btn').textContent = score >= 75 ? 'View Jobs →' : 'Close Gaps →';
+      document.querySelector('#insightBanner .ib-btn').onclick = () => {
+        window.location.href = score >= 75 ? 'job-match.html' : 'skill-gap.html';
+      };
+    }
+
+    // ── KPI cards ─────────────────────────────────────────────────
     setTimeout(() => {
-        loadDashboard();
-        btn.classList.remove("loading");
-    }, 300);
-});
+      animCount(document.getElementById('readinessScore'), score, '%');
+      animCount(document.getElementById('skillsCount'), found.length);
+      animCount(document.getElementById('matchedJobs'), matchedJobs);
+      animCount(document.getElementById('skillGap'), missing.length);
+    }, 200);
 
-</script>
+    document.getElementById('readinessBadge').textContent = score >= 70 ? '↑ On track' : score > 0 ? '↗ Improving' : '— Not started';
+    document.getElementById('gapBadge').textContent = missing.length === 0 ? '✅ No gaps' : `${missing.length} to close`;
+    if (missing.length === 0) document.getElementById('gapBadge').className = 'kpi-badge up';
 
+    // Resume status display
+    const rsEl = document.getElementById('readinessScore');
+    if (!score) rsEl.textContent = '—';
+
+    // ── Line chart: progress ──────────────────────────────────────
+    const chartData = {
+      '7d': { labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], skills: [8, 14, 12, 20, 18, found.length || 22, found.length || 24], sessions: [1, 2, 1, 3, 2, 2, iStats.total || 3] },
+      '1m': { labels: ['W1', 'W2', 'W3', 'W4'], skills: [5, 10, 16, found.length || 22], sessions: [2, 4, 5, iStats.total || 7] },
+      '3m': { labels: ['Jan', 'Feb', 'Mar'], skills: [4, 12, found.length || 22], sessions: [3, 6, iStats.total || 9] },
+      '1y': { labels: ['Q1', 'Q2', 'Q3', 'Q4'], skills: [2, 8, 15, found.length || 22], sessions: [1, 5, 8, iStats.total || 12] }
+    };
+
+    let progressChart;
+    function buildProgressChart(period) {
+      const d = chartData[period];
+      if (progressChart) progressChart.destroy();
+      const ctx = document.getElementById('progressChart').getContext('2d');
+      progressChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: d.labels,
+          datasets: [
+            {
+              label: 'Skills Learned', data: d.skills,
+              borderColor: '#10B981', backgroundColor: 'rgba(16,185,129,0.08)',
+              borderWidth: 2.5, tension: 0.4, fill: true,
+              pointBackgroundColor: '#10B981', pointRadius: 4, pointHoverRadius: 6
+            },
+            {
+              label: 'Practice Sessions', data: d.sessions,
+              borderColor: '#3b82f6', backgroundColor: 'rgba(59,130,246,0.06)',
+              borderWidth: 2, tension: 0.4, fill: true, borderDash: [5, 3],
+              pointBackgroundColor: '#3b82f6', pointRadius: 3, pointHoverRadius: 5
+            }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: 'rgba(15,23,42,0.9)', padding: 12,
+              titleFont: { family: 'Plus Jakarta Sans', size: 13, weight: '700' },
+              bodyFont: { family: 'Plus Jakarta Sans', size: 12 }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true, grid: { color: 'rgba(0,0,0,0.04)' },
+              ticks: { font: { family: 'Plus Jakarta Sans', size: 11 } }
+            },
+            x: { grid: { display: false }, ticks: { font: { family: 'Plus Jakarta Sans', size: 11 } } }
+          },
+          animation: { duration: 700 }
+        }
+      });
+    }
+    buildProgressChart('7d');
+
+    document.querySelectorAll('.filt').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filt').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        buildProgressChart(btn.dataset.period);
+      });
+    });
+
+    // ── Doughnut: skill distribution ─────────────────────────────
+    const SKILL_DB_KEYS = {
+      'Programming': ['JavaScript', 'Python', 'Java', 'C++', 'C#', 'TypeScript', 'Go', 'Ruby', 'PHP', 'Rust', 'Swift', 'Kotlin', 'Scala', 'R'],
+      'Frontend': ['React', 'Vue', 'Angular', 'HTML', 'CSS', 'Tailwind', 'Bootstrap', 'Redux', 'Next.js', 'Svelte', 'SASS'],
+      'Backend': ['Node.js', 'Express', 'Django', 'Flask', 'Spring', 'Laravel', 'FastAPI', 'Nest.js', 'ASP.NET'],
+      'Database': ['MySQL', 'PostgreSQL', 'MongoDB', 'Redis', 'Firebase', 'DynamoDB', 'SQLite', 'Cassandra'],
+      'DevOps/Cloud': ['Docker', 'Kubernetes', 'AWS', 'Azure', 'GCP', 'Jenkins', 'CI/CD', 'Terraform', 'GitLab CI'],
+      'Tools': ['Git', 'GitHub', 'Jira', 'Figma', 'VS Code', 'REST API', 'GraphQL', 'Agile', 'Scrum']
+    };
+
+    const categoryCounts = {};
+    Object.entries(SKILL_DB_KEYS).forEach(([cat, skills]) => {
+      categoryCounts[cat] = skills.filter(s => found.includes(s)).length;
+    });
+    const catLabels = Object.keys(categoryCounts);
+    const catValues = Object.values(categoryCounts);
+    const catColors = ['#10B981', '#3b82f6', '#f59e0b', '#8b5cf6', '#ef4444', '#06b6d4'];
+    const catTotals = catValues.reduce((a, b) => a + b, 0) || 1;
+
+    new Chart(document.getElementById('skillsChart').getContext('2d'), {
+      type: 'doughnut',
+      data: {
+        labels: catLabels,
+        datasets: [{
+          data: catValues.map(v => v || 0.2),
+          backgroundColor: catColors, borderWidth: 0, hoverOffset: 8
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: {
+          legend: { position: 'bottom', labels: { font: { family: 'Plus Jakarta Sans', size: 10 }, padding: 10, boxWidth: 10 } },
+          tooltip: { callbacks: { label: ctx => ` ${ctx.label}: ${catValues[ctx.dataIndex]} skills` } }
+        },
+        cutout: '65%', animation: { animateRotate: true, duration: 1000 }
+      }
+    });
+
+    // ── Bar chart: skills by category ────────────────────────────
+    new Chart(document.getElementById('categoryChart').getContext('2d'), {
+      type: 'bar',
+      data: {
+        labels: catLabels,
+        datasets: [{
+          label: 'Skills Detected',
+          data: catValues,
+          backgroundColor: catColors.map(c => c + 'cc'),
+          borderColor: catColors,
+          borderWidth: 2, borderRadius: 6, borderSkipped: false,
+          maxBarThickness: 32
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: 'rgba(15,23,42,0.9)', padding: 12,
+            titleFont: { family: 'Plus Jakarta Sans', size: 12, weight: '700' },
+            bodyFont: { family: 'Plus Jakarta Sans', size: 12 }
+          }
+        },
+        scales: {
+          y: {
+            beginAtZero: true, grid: { color: 'rgba(0,0,0,0.04)' },
+            ticks: { font: { family: 'Plus Jakarta Sans', size: 11 }, stepSize: 1 }
+          },
+          x: { grid: { display: false }, ticks: { font: { family: 'Plus Jakarta Sans', size: 10 } } }
+        },
+        animation: { duration: 1000 }
+      }
+    });
+
+    // ── Radar chart: competency ───────────────────────────────────
+    const resumeQ = score ? Math.min(score, 100) : 0;
+    const skillCov = Math.round(Math.min((found.length / 20) * 100, 100));
+    const interviewR = iStats.avgScore || 0;
+    const jobMatch = matchedJobs > 0 ? Math.min(matchedJobs * 8, 100) : 0;
+    const gapClose = missing.length === 0 ? 100 : Math.max(0, 100 - missing.length * 15);
+    const atsR = atsScore || 0;
+
+    new Chart(document.getElementById('radarChart').getContext('2d'), {
+      type: 'radar',
+      data: {
+        labels: ['Resume', 'Skills', 'Interview', 'Job Match', 'Gap Closed', 'ATS Score'],
+        datasets: [{
+          label: 'Your Profile',
+          data: [resumeQ, skillCov, interviewR, jobMatch, gapClose, atsR],
+          backgroundColor: 'rgba(16,185,129,0.12)',
+          borderColor: '#10B981', borderWidth: 2.5,
+          pointBackgroundColor: '#10B981', pointRadius: 3, pointHoverRadius: 5
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: 'rgba(15,23,42,0.9)', padding: 12,
+            titleFont: { family: 'Plus Jakarta Sans', size: 12, weight: '700' },
+            bodyFont: { family: 'Plus Jakarta Sans', size: 12 }
+          }
+        },
+        scales: {
+          r: {
+            beginAtZero: true, min: 0, max: 100,
+            ticks: { stepSize: 25, font: { size: 9, family: 'Plus Jakarta Sans' }, display: false },
+            grid: { color: 'rgba(0,0,0,0.06)' },
+            pointLabels: { font: { size: 11, family: 'Plus Jakarta Sans', weight: '600' }, color: '#64748b' }
+          }
+        }
+      }
+    });
+
+    // ── Readiness ring ────────────────────────────────────────────
+    setTimeout(() => {
+      const circ = 2 * Math.PI * 50; // r=50
+      const offset = circ - (score / 100) * circ;
+      document.getElementById('ringFill').style.strokeDasharray = circ;
+      document.getElementById('ringFill').style.strokeDashoffset = offset;
+      document.getElementById('ringVal').textContent = score ? score + '%' : '—';
+
+      // Component bars
+      function setBar(id, fillId, pct) {
+        document.getElementById(id).textContent = pct + '%';
+        setTimeout(() => { document.getElementById(fillId).style.width = pct + '%'; }, 100);
+      }
+      setBar('bar-resume', 'rfill-resume', resumeQ);
+      setBar('bar-skills', 'rfill-skills', skillCov);
+      setBar('bar-interview', 'rfill-interview', interviewR);
+      setBar('bar-job', 'rfill-job', jobMatch);
+    }, 400);
+
+    // ── Pipeline bars ─────────────────────────────────────────────
+    setTimeout(() => {
+      function setPipe(n, pct) {
+        document.getElementById('pipe' + n).style.width = pct + '%';
+        document.getElementById('pCount' + n).textContent = pct + '%';
+      }
+      setPipe(1, resumeStatus === 'Analyzed' ? 100 : 0);
+      setPipe(2, skillCov);
+      setPipe(3, atsR);
+      setPipe(4, interviewR);
+    }, 500);
+
+    // ── Activity feed ─────────────────────────────────────────────
+    const now = new Date();
+    function timeAgo(ms) {
+      const diff = now - new Date(ms);
+      if (diff < 60000) return 'just now';
+      if (diff < 3600000) return Math.round(diff / 60000) + 'm ago';
+      if (diff < 86400000) return Math.round(diff / 3600000) + 'h ago';
+      return Math.round(diff / 86400000) + 'd ago';
+    }
+
+    const activities = [];
+    if (resumeStatus === 'Analyzed') activities.push({ ico: '✅', type: 'success', text: 'Resume analyzed successfully', sub: `${found.length} skills detected · ATS Score: ${atsScore}%`, badge: 'Done', badgeColor: '#d1fae5;color:#065f46' });
+    if (matchedJobs > 0) activities.push({ ico: '💼', type: 'info', text: `${matchedJobs} job matches found`, sub: `Based on your ${found.length} detected skills`, badge: 'New', badgeColor: '#dbeafe;color:#1e40af' });
+    if (score > 0) activities.push({ ico: '⚡', type: 'success', text: `Readiness score: ${score}%`, sub: score >= 70 ? 'Great progress! Keep it up.' : 'Keep improving your skills', badge: score + '%', badgeColor: '#d1fae5;color:#065f46' });
+    if (iStats.total > 0) activities.push({ ico: '🎤', type: 'info', text: `${iStats.total} mock interview${iStats.total > 1 ? 's' : ''} completed`, sub: `Average score: ${iStats.avgScore}%`, badge: iStats.avgScore + '%', badgeColor: '#ede9fe;color:#6d28d9' });
+    if (missing.length > 0) activities.push({ ico: '⚠️', type: 'warning', text: `${missing.length} skill gaps identified`, sub: 'Visit Skill Gap page for courses', badge: 'Action', badgeColor: '#fef3c7;color:#92400e' });
+
+    if (activities.length === 0) {
+      activities.push({ ico: '👋', type: 'info', text: 'Welcome to AI Placement!', sub: 'Upload your resume to get started', badge: 'Start', badgeColor: '#d1fae5;color:#065f46' });
+      activities.push({ ico: '📄', type: 'info', text: 'Resume not uploaded yet', sub: 'Get instant AI-powered skill extraction', badge: 'Upload', badgeColor: '#dbeafe;color:#1e40af' });
+      activities.push({ ico: '🎯', type: 'info', text: 'Complete your profile', sub: 'Fill out skills and preferences', badge: 'Todo', badgeColor: '#fef3c7;color:#92400e' });
+    }
+
+    document.getElementById('activityFeed').innerHTML = activities.slice(0, 5).map(a => `
+  <div class="activity-item">
+    <div class="act-dot ${a.type}">${a.ico}</div>
+    <div style="flex:1">
+      <div class="act-text">${a.text}</div>
+      <div class="act-time">${a.sub}</div>
+    </div>
+    <span class="act-badge" style="background:${a.badgeColor}">${a.badge}</span>
+  </div>
+`).join('');
+
+    // ── Skills section ────────────────────────────────────────────
+    if (found.length > 0) {
+      const topSkills = found.slice(0, 8);
+      const skillColors = ['#10B981', '#3b82f6', '#f59e0b', '#8b5cf6', '#ef4444', '#06b6d4', '#ec4899', '#14b8a6'];
+
+      document.getElementById('skillsSection').innerHTML = topSkills.map((skill, i) => {
+        const pct = Math.max(60, Math.min(98, 65 + (score / 10) + (Math.random() * 10 | 0)));
+        const level = pct >= 80 ? 'expert' : pct >= 65 ? 'mid' : 'beginner';
+        const lbl = pct >= 80 ? 'Expert' : pct >= 65 ? 'Intermediate' : 'Beginner';
+        return `
+      <div class="skill-row">
+        <div class="skill-row-top">
+          <div class="skill-name-wrap">
+            <div class="skill-name">${skill}</div>
+            <span class="skill-lvl ${level}">${lbl}</span>
+          </div>
+          <span class="skill-pct">${pct}%</span>
+        </div>
+        <div class="sk-track">
+          <div class="sk-fill" id="skf${i}" style="width:0%;background:${skillColors[i % skillColors.length]}"></div>
+        </div>
+      </div>
+    `;
+      }).join('');
+
+      setTimeout(() => {
+        topSkills.forEach((_, i) => {
+          const pct = Math.max(60, Math.min(98, 65 + (score / 10) + (Math.random() * 10 | 0)));
+          const el = document.getElementById('skf' + i);
+          if (el) el.style.width = pct + '%';
+        });
+      }, 600);
+    }
+
+    // ── Refresh ───────────────────────────────────────────────────
+    document.getElementById('refreshBtn').addEventListener('click', () => {
+      const ico = document.getElementById('refreshIco');
+      ico.style.animation = 'spin360 0.6s linear';
+      setTimeout(() => { ico.style.animation = ''; location.reload(); }, 700);
+      if (typeof toast !== 'undefined') toast.success('Refreshing dashboard…');
+    });
+
+    // ── Export Report ─────────────────────────────────────────────
+    function exportReport() {
+      const btn = document.getElementById('exportBtn');
+      btn.innerHTML = '<span style="display:inline-block;width:13px;height:13px;border:2px solid #a7f3d0;border-top-color:#059669;border-radius:50%;animation:spin360 0.7s linear infinite"></span> Generating…';
+      btn.disabled = true;
+
+      const userName = user.name || 'Student';
+      const userEmail = user.email || '';
+      const dateStr = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'long', year: 'numeric' });
+      const timeStr = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+      const suggestions = analysis.suggestions || [];
+      const roleMatch = analysis.role_match || '—';
+
+      function donut(pct, color) {
+        const r = 30, circ = 2 * Math.PI * r, dash = (pct / 100) * circ;
+        return `<svg width="80" height="80" viewBox="0 0 80 80"><circle cx="40" cy="40" r="${r}" fill="none" stroke="#e2e8f0" stroke-width="10"/><circle cx="40" cy="40" r="${r}" fill="none" stroke="${color}" stroke-width="10" stroke-dasharray="${dash} ${circ}" stroke-dashoffset="${circ * 0.25}" stroke-linecap="round" transform="rotate(-90 40 40)"/><text x="40" y="45" text-anchor="middle" font-size="14" font-weight="900" fill="${color}">${pct}%</text></svg>`;
+      }
+
+      const html = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/><title>Career Report — ${userName}</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}body{font-family:'Plus Jakarta Sans',sans-serif;background:#f5f7fa;-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:0;size:A4}@media print{.print-bar{display:none}body{background:#fff}.page{box-shadow:none;margin:0}}.page{max-width:800px;margin:0 auto;background:#fff;box-shadow:0 4px 40px rgba(0,0,0,.12)}.report-header{background:linear-gradient(135deg,#10B981,#059669,#047857);padding:44px 52px 36px;position:relative;overflow:hidden}.report-header::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Ccircle cx='30' cy='30' r='20'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") repeat}.header-inner{position:relative;display:flex;justify-content:space-between;align-items:flex-start}.logo{display:flex;align-items:center;gap:10px;margin-bottom:20px}.logo-box{width:38px;height:38px;background:rgba(255,255,255,.22);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:19px;border:1px solid rgba(255,255,255,.3)}.logo-name{font-size:18px;font-weight:800;color:#fff}.title{font-size:32px;font-weight:900;color:#fff;letter-spacing:-1px;margin-bottom:5px}.sub{font-size:14px;color:rgba(255,255,255,.78)}.meta{text-align:right;color:rgba(255,255,255,.65);font-size:12.5px;line-height:1.9}.meta strong{color:#fff;font-weight:700}.score-band{background:#0f172a;padding:24px 52px;display:flex;border-bottom:3px solid #10B981}.sbi{flex:1;text-align:center;padding:0 12px;border-right:1px solid rgba(255,255,255,.07)}.sbi:last-child{border-right:none}.sbv{font-size:32px;font-weight:900;color:#10B981;letter-spacing:-1px;line-height:1;margin-bottom:4px}.sbl{font-size:10px;font-weight:700;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:.8px}.body{padding:44px 52px}.sec{margin-bottom:32px}.sec-title{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#10B981;margin-bottom:12px;display:flex;align-items:center;gap:8px}.sec-title::after{content:'';flex:1;height:1px;background:#e2e8f0}.sg{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:28px}.sc{background:#f8fafc;border:1px solid #e2e8f0;border-radius:11px;padding:16px 18px}.scl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:#94a3b8;margin-bottom:5px}.scv{font-size:19px;font-weight:800;color:#0f172a}.scv.g{color:#10B981}.scs{font-size:11.5px;color:#64748b;margin-top:2px}.gr{display:flex;gap:16px;justify-content:center;margin-bottom:28px}.gb{text-align:center}.gl{font-size:11px;font-weight:600;color:#64748b;margin-top:5px}.cw{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.ch{padding:5px 12px;border-radius:99px;font-size:12px;font-weight:600}.chf{background:#f0fdf4;color:#065f46;border:1px solid #a7f3d0}.chm{background:#fef2f2;color:#b91c1c;border:1px solid #fecaca}.ce{font-size:12.5px;color:#94a3b8;font-style:italic}.sl{display:flex;flex-direction:column;gap:8px}.si{display:flex;gap:10px;align-items:flex-start;padding:11px 14px;background:#fffbeb;border-left:3px solid #f59e0b;border-radius:8px;font-size:12.5px;color:#78350f;line-height:1.55}.ig{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.ic{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:13px;text-align:center}.iv{font-size:22px;font-weight:900;color:#0f172a;letter-spacing:-.5px}.il{font-size:10px;color:#64748b;font-weight:600;text-transform:uppercase;letter-spacing:.4px;margin-top:2px}.rec{background:linear-gradient(135deg,#f0fdf4,#dcfce7);border:1.5px solid #a7f3d0;border-radius:13px;padding:20px 22px;display:flex;gap:13px;align-items:flex-start}.ri{font-size:26px;flex-shrink:0}.rt{font-size:14px;font-weight:800;color:#065f46;margin-bottom:4px}.rb{font-size:12.5px;color:#047857;line-height:1.6}.ns{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ni{background:#f8fafc;border:1px solid #e2e8f0;border-radius:9px;padding:13px 14px;display:flex;gap:9px;align-items:flex-start}.nio{font-size:17px;flex-shrink:0}.nit{font-size:12.5px;font-weight:600;color:#334155}.nis{font-size:11.5px;color:#94a3b8;margin-top:1px}.footer{background:#0f172a;padding:20px 52px;display:flex;justify-content:space-between;align-items:center}.fb{font-size:13.5px;font-weight:700;color:#fff}.fn{font-size:11.5px;color:rgba(255,255,255,.38)}.print-bar{background:#fff;border-bottom:1px solid #e2e8f0;padding:13px 52px;display:flex;justify-content:space-between;align-items:center}.pb{padding:9px 20px;background:linear-gradient(135deg,#10B981,#059669);color:#fff;border:none;border-radius:8px;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;font-weight:700;cursor:pointer}</style>
+</head><body>
+<div class="print-bar"><span style="font-size:13.5px;font-weight:700;color:#0f172a">🎯 AI Placement — Career Report</span><button class="pb" onclick="window.print()">🖨️ Print / Save as PDF</button></div>
+<div class="page">
+<div class="report-header"><div class="header-inner">
+<div><div class="logo"><div class="logo-box">🎯</div><span class="logo-name">AI Placement</span></div><div class="title">Career Readiness Report</div><div class="sub">Personalized AI-powered career analysis</div></div>
+<div class="meta"><div>Generated on</div><div><strong>${dateStr}</strong></div><div>${timeStr}</div><div style="margin-top:8px">Student</div><div><strong>${userName}</strong></div><div style="color:rgba(255,255,255,.45)">${userEmail}</div></div>
+</div></div>
+<div class="score-band">
+<div class="sbi"><div class="sbv">${score || 0}%</div><div class="sbl">Readiness</div></div>
+<div class="sbi"><div class="sbv">${found.length}</div><div class="sbl">Skills</div></div>
+<div class="sbi"><div class="sbv">${matchedJobs}</div><div class="sbl">Job Matches</div></div>
+<div class="sbi"><div class="sbv">${missing.length}</div><div class="sbl">Skill Gaps</div></div>
+<div class="sbi"><div class="sbv">${atsScore || 0}%</div><div class="sbl">ATS Score</div></div>
+</div>
+<div class="body">
+<div class="sec"><div class="sec-title">📋 Overview</div>
+<div class="sg">
+<div class="sc"><div class="scl">Resume Status</div><div class="scv ${resumeStatus === 'Analyzed' ? 'g' : ''}">${resumeStatus}</div><div class="scs">${resumeStatus === 'Analyzed' ? 'Ready for employers' : 'Upload to get started'}</div></div>
+<div class="sc"><div class="scl">Best Role Match</div><div class="scv g" style="font-size:14px;margin-top:3px">${roleMatch}</div><div class="scs">Based on detected skills</div></div>
+<div class="sc"><div class="scl">Interview Sessions</div><div class="scv">${iStats.total || 0}</div><div class="scs">Avg: ${iStats.avgScore || 0}%</div></div>
+</div></div>
+<div class="sec"><div class="sec-title">📊 Score Breakdown</div>
+<div class="gr">
+${donut(score || 0, '#10B981')}<div style="text-align:center"><div class="gl">Readiness</div></div>
+</div>
+<div class="gr">
+${donut(skillCov || 0, '#3b82f6')}${donut(atsScore || 0, '#f59e0b')}${donut(interviewR || 0, '#8b5cf6')}
+</div>
+<div style="display:flex;justify-content:center;gap:32px;font-size:11px;font-weight:600;color:#64748b;margin-top:4px">
+<span>Skills</span><span>ATS Score</span><span>Interview</span>
+</div></div>
+<div class="sec"><div class="sec-title">✅ Skills Detected (${found.length})</div>${found.length > 0 ? '<div class="cw">' + found.map(s => '<span class="ch chf">' + s + '</span>').join('') + '</div>' : '<p class="ce">No skills detected yet.</p>'}</div>
+<div class="sec"><div class="sec-title">⚠️ Skill Gaps (${missing.length})</div>${missing.length > 0 ? '<div class="cw">' + missing.map(s => '<span class="ch chm">' + s + '</span>').join('') + '</div>' : '<p class="ce">No skill gaps identified.</p>'}</div>
+${suggestions.length > 0 ? '<div class="sec"><div class="sec-title">💡 AI Suggestions</div><div class="sl">' + suggestions.map((s, i) => '<div class="si"><span style="font-weight:800;flex-shrink:0">' + (i + 1) + '.</span><span>' + s + '</span></div>').join('') + '</div></div>' : ''}
+${iStats.total > 0 ? '<div class="sec"><div class="sec-title">🎤 Interview Performance</div><div class="ig"><div class="ic"><div class="iv">' + iStats.total + '</div><div class="il">Sessions</div></div><div class="ic"><div class="iv">' + iStats.avgScore + '%</div><div class="il">Avg Score</div></div><div class="ic"><div class="iv">' + (iStats.questions || 0) + '</div><div class="il">Questions</div></div></div></div>' : ''}
+<div class="sec"><div class="sec-title">🎯 Recommendation</div><div class="rec"><div class="ri">💼</div><div><div class="rt">Best career path for ${userName}: ${roleMatch}</div><div class="rb">Based on your profile — ${found.length} skills detected, readiness score of ${score || 0}%, and ${matchedJobs} potential job matches — you are ${(score || 0) >= 70 ? 'well positioned' : 'building towards'} a career as a <strong>${roleMatch}</strong>. ${(score || 0) < 70 ? 'Focus on closing your ' + missing.length + ' skill gap' + (missing.length !== 1 ? 's' : '') + ' to improve your placement chances.' : 'Continue practicing interviews and keep your skills up to date.'}</div></div></div></div>
+<div class="sec"><div class="sec-title">🚀 Next Steps</div><div class="ns"><div class="ni"><div class="nio">📄</div><div><div class="nit">${resumeStatus === 'Analyzed' ? 'Update resume' : 'Upload resume'}</div><div class="nis">${resumeStatus === 'Analyzed' ? 'Apply AI suggestions to boost ATS' : 'Get instant AI skill detection'}</div></div></div><div class="ni"><div class="nio">🧩</div><div><div class="nit">Close ${missing.length} skill gap${missing.length !== 1 ? 's' : ''}</div><div class="nis">Visit Learning Roadmap for courses</div></div></div><div class="ni"><div class="nio">🎤</div><div><div class="nit">Practice interviews</div><div class="nis">${iStats.total === 0 ? 'Start first session today' : 'Aim for 85%+ average'}</div></div></div><div class="ni"><div class="nio">💼</div><div><div class="nit">Apply to ${matchedJobs} jobs</div><div class="nis">Matched to your skill set</div></div></div></div></div>
+</div>
+<div class="footer"><div class="fb">🎯 AI Placement Platform</div><div class="fn">Generated ${dateStr} • Confidential Career Report</div></div>
+</div></body></html>`;
+
+      const win = window.open('', '_blank');
+      if (!win) {
+        const blob = new Blob([html], { type: 'text/html' });
+        const url = URL.createObjectURL(blob);
+        Object.assign(document.createElement('a'), { href: url, download: `career-report-${(userName || 'student').toLowerCase().replace(/\s+/g, '-')}.html` }).click();
+        URL.revokeObjectURL(url);
+        if (typeof toast !== 'undefined') toast.success('Report downloaded! Open in browser and print to PDF.');
+      } else {
+        win.document.write(html);
+        win.document.close();
+        if (typeof toast !== 'undefined') toast.success('Report opened — use Print to save as PDF!');
+      }
+      setTimeout(() => { btn.innerHTML = '📥 Export Report'; btn.disabled = false; }, 1500);
+    }
+
+    // Spin keyframe
+    const s = document.createElement('style');
+    s.textContent = '@keyframes spin360{to{transform:rotate(360deg)}}';
+    document.head.appendChild(s);
+  </script>
 </body>
+
 </html>

@@ -1,0 +1,97 @@
+# Sidebar Duplicate Fix - README
+
+## Problem Identified
+Your application was showing **two sidebars** because you had **conflicting CSS definitions** for `.sidebar` in multiple files:
+
+1. **sidebar.html** - Dark sidebar theme (260px wide)
+2. **glass.css** - Glass/transparent sidebar (260px wide) 
+3. **global.css** - Different dark sidebar (240px wide)
+
+When all these CSS files loaded together, they created conflicting styles that caused the visual duplication.
+
+## Solution Applied
+
+I've removed the duplicate sidebar definitions from:
+- ✅ **glass.css** - Removed entire `.sidebar` section
+- ✅ **global.css** - Removed entire `.sidebar`, `.sidebar h2`, `.sidebar a`, and `.logout-btn` sections
+
+**The sidebar styles are now ONLY in sidebar.html**, which prevents conflicts.
+
+## How to Implement
+
+### Option 1: Replace the Files (Recommended)
+1. Replace your current `glass.css` with the corrected version
+2. Replace your current `global.css` with the corrected version
+3. Keep `sidebar.html` as is
+
+### Option 2: Manual Fix
+Open each file and remove these sections:
+
+**In glass.css**, DELETE:
+```css
+.sidebar {
+  width: 260px;
+  height: 100vh;
+  background: rgba(255,255,255,0.15);
+  border-right: 1px solid rgba(255,255,255,0.3);
+  backdrop-filter: blur(20px);
+  padding: 25px;
+  position: fixed;
+  left: 0;
+  top: 0;
+}
+```
+
+**In global.css**, DELETE:
+```css
+.sidebar {
+    width: 240px;
+    height: 100vh;
+    background: linear-gradient(180deg, #1a2332 0%, #0f1419 100%);
+    position: fixed;
+    top: 0;
+    left: 0;
+    padding: 25px;
+    border-right: none;
+    box-shadow: 4px 0 20px rgba(0, 0, 0, 0.15);
+    overflow-y: auto;
+}
+
+.sidebar h2 { ... }
+.sidebar a { ... }
+.sidebar a::before { ... }
+.sidebar a:hover { ... }
+.sidebar a:hover::before { ... }
+.logout-btn { ... }
+.logout-btn:hover { ... }
+```
+
+## Files Included
+
+✅ **glass.css** - Corrected (sidebar styles removed)
+✅ **global.css** - Corrected (sidebar styles removed)  
+📄 **sidebar.html** - Keep your original (this is the only file that should have sidebar styles)
+📄 **base.css** - No changes needed
+📄 **custom.css** - No changes needed
+
+## Testing
+
+After implementing the fix:
+1. Clear your browser cache (Ctrl+Shift+Delete)
+2. Refresh the page (Ctrl+F5 or Cmd+Shift+R)
+3. You should now see only ONE sidebar on the left
+
+## Additional Notes
+
+- The sidebar is now consistently styled as a **dark theme** (from sidebar.html)
+- Width is set to **260px**
+- All sidebar-specific functionality remains in sidebar.html
+- This prevents any future conflicts between CSS files
+
+## Need More Help?
+
+If you still see issues:
+1. Check your HTML file's CSS import order
+2. Make sure you're loading the corrected CSS files
+3. Verify no other CSS files are defining `.sidebar` styles
+4. Check browser developer tools (F12) for any CSS conflicts

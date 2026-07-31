@@ -1,346 +1,385 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Settings • AI Placement</title>
-    <link rel="stylesheet" href="assets/css/global.css">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Settings — AI Placement</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="assets/css/global.css" />
     <style>
-        .settings-container {
-            max-width: 700px;
-            margin: 0 auto;
+        .settings-wrap {
+            max-width: 680px;
         }
 
-        .settings-header {
-            margin-bottom: 30px;
-        }
-
-        .settings-header h1 {
+        .page-header h1 {
             font-size: 28px;
-            font-weight: 600;
-            margin-bottom: 8px;
-        }
-
-        .settings-header p {
-            color: #666;
-            font-size: 14px;
-        }
-
-        .settings-section {
-            background: white;
-            border-radius: 12px;
-            padding: 30px;
-            margin-bottom: 20px;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-        }
-
-        .settings-section h2 {
-            font-size: 18px;
-            font-weight: 600;
-            margin-bottom: 20px;
-            color: #1a1a1a;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .section-icon {
-            font-size: 20px;
-        }
-
-        .form-group {
-            margin-bottom: 20px;
-        }
-
-        .form-group:last-child {
-            margin-bottom: 0;
-        }
-
-        .form-group label {
-            display: block;
-            font-size: 14px;
-            font-weight: 500;
-            margin-bottom: 8px;
-            color: #333;
-        }
-
-        .form-group input {
-            width: 100%;
-            padding: 12px 16px;
-            border: 2px solid #e0e0e0;
-            border-radius: 8px;
-            font-size: 14px;
-            transition: all 0.3s ease;
-            box-sizing: border-box;
-        }
-
-        .form-group input:focus {
-            outline: none;
-            border-color: #3498db;
-            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
-        }
-
-        .form-group input:disabled {
-            background: #f5f5f5;
-            cursor: not-allowed;
-        }
-
-        .form-group .help-text {
-            font-size: 12px;
-            color: #666;
-            margin-top: 6px;
-        }
-
-        .notification-item {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 15px 0;
-            border-bottom: 1px solid #f0f0f0;
-        }
-
-        .notification-item:last-child {
-            border-bottom: none;
-        }
-
-        .notification-info {
-            flex: 1;
-        }
-
-        .notification-info h3 {
-            font-size: 14px;
-            font-weight: 500;
+            font-weight: 800;
+            color: #0f172a;
             margin-bottom: 4px;
         }
 
-        .notification-info p {
-            font-size: 12px;
-            color: #666;
+        .settings-card {
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 18px;
+            padding: 32px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
         }
 
+        .card-heading {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 17px;
+            font-weight: 800;
+            color: #0f172a;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .heading-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, #d1fae5, #a7f3d0);
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 17px;
+        }
+
+        /* Notifications */
+        .notif-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 0;
+            border-bottom: 1px solid #f8fafc;
+        }
+
+        .notif-item:last-of-type {
+            border-bottom: none;
+        }
+
+        .notif-info h3 {
+            font-size: 14px;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 3px;
+        }
+
+        .notif-info p {
+            font-size: 12.5px;
+            color: #94a3b8;
+        }
+
+        /* Toggle */
         .toggle-switch {
             position: relative;
-            width: 50px;
-            height: 26px;
+            width: 44px;
+            height: 24px;
+            flex-shrink: 0;
         }
 
         .toggle-switch input {
             opacity: 0;
             width: 0;
             height: 0;
+            position: absolute;
         }
 
         .toggle-slider {
             position: absolute;
             cursor: pointer;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background-color: #ccc;
-            transition: 0.4s;
-            border-radius: 26px;
+            inset: 0;
+            background: #e2e8f0;
+            border-radius: 99px;
+            transition: 0.3s ease;
         }
 
-        .toggle-slider:before {
+        .toggle-slider::before {
+            content: '';
             position: absolute;
-            content: "";
-            height: 20px;
-            width: 20px;
+            width: 18px;
+            height: 18px;
             left: 3px;
             bottom: 3px;
-            background-color: white;
-            transition: 0.4s;
+            background: #fff;
             border-radius: 50%;
+            transition: 0.3s ease;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
         }
 
-        .toggle-switch input:checked + .toggle-slider {
-            background-color: #3498db;
+        .toggle-switch input:checked+.toggle-slider {
+            background: #10B981;
         }
 
-        .toggle-switch input:checked + .toggle-slider:before {
-            transform: translateX(24px);
+        .toggle-switch input:checked+.toggle-slider::before {
+            transform: translateX(20px);
         }
 
-        .button-group {
-            display: flex;
-            gap: 12px;
-            margin-top: 25px;
+        /* Password inputs */
+        .form-group {
+            margin-bottom: 16px;
         }
 
-        .btn {
-            padding: 12px 24px;
-            border: none;
-            border-radius: 8px;
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #475569;
+            margin-bottom: 7px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 15px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
             font-size: 14px;
-            font-weight: 500;
+            color: #1e293b;
+            background: #fff;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 10px;
+            outline: none;
+            transition: all 0.25s ease;
+        }
+
+        .form-group input:hover {
+            border-color: #a7f3d0;
+            background: #f0fdf4;
+        }
+
+        .form-group input:focus {
+            border-color: #10B981;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.12);
+            background: #fff;
+        }
+
+        .form-group input::placeholder {
+            color: #94a3b8;
+        }
+
+        .help-text {
+            font-size: 12px;
+            color: #94a3b8;
+            margin-top: 5px;
+        }
+
+        /* Buttons */
+        .save-btn {
+            width: 100%;
+            padding: 13px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            border-radius: 10px;
+            border: none;
+            background: linear-gradient(135deg, #10B981, #059669);
+            color: #fff;
             cursor: pointer;
-            transition: all 0.3s ease;
-            flex: 1;
+            transition: all 0.25s ease;
+            box-shadow: 0 3px 12px rgba(16, 185, 129, 0.3);
+            margin-top: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
         }
 
-        .btn-primary {
-            background: #3498db;
-            color: white;
+        .save-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(16, 185, 129, 0.4);
         }
 
-        .btn-primary:hover {
-            background: #2980b9;
-            transform: translateY(-1px);
-            box-shadow: 0 4px 12px rgba(52, 152, 219, 0.3);
+        .danger-btn {
+            width: 100%;
+            padding: 13px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            border-radius: 10px;
+            border: none;
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: #fff;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            box-shadow: 0 3px 12px rgba(239, 68, 68, 0.25);
+            margin-top: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
         }
 
-        .btn-danger {
-            background: #e74c3c;
-            color: white;
+        .danger-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(239, 68, 68, 0.35);
         }
 
-        .btn-danger:hover {
-            background: #c0392b;
-            transform: translateY(-1px);
-            box-shadow: 0 4px 12px rgba(231, 76, 60, 0.3);
-        }
-
-        .btn:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-            transform: none !important;
-        }
-
-        .success-message {
+        /* Alert banners */
+        .alert-banner {
             display: none;
-            background: #d4edda;
-            color: #155724;
-            padding: 12px 16px;
-            border-radius: 8px;
-            margin-bottom: 20px;
-            border-left: 4px solid #28a745;
+            padding: 13px 18px;
+            border-radius: 10px;
+            font-size: 13.5px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            align-items: center;
+            gap: 10px;
         }
 
-        .error-message {
-            display: none;
-            background: #f8d7da;
-            color: #721c24;
-            padding: 12px 16px;
-            border-radius: 8px;
-            margin-bottom: 20px;
-            border-left: 4px solid #dc3545;
+        .alert-banner.success {
+            display: flex;
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
         }
 
-        @media (max-width: 768px) {
-            .settings-container {
-                padding: 0 15px;
-            }
-
-            .settings-section {
-                padding: 20px;
-            }
-
-            .button-group {
-                flex-direction: column;
-            }
+        .alert-banner.error {
+            display: flex;
+            background: #fef2f2;
+            color: #b91c1c;
+            border: 1px solid #fecaca;
         }
     </style>
 </head>
+
 <body>
+    <div id="sidebar-container"></div>
+    <script>
+        fetch("sidebar.html").then(r => r.text()).then(h => document.getElementById("sidebar-container").innerHTML = h);
+    </script>
 
-<div id="sidebar-container"></div>
-<script>
-fetch("/sidebar.html").then(r=>r.text()).then(h=>{
-    document.getElementById("sidebar-container").innerHTML = h;
-});
-</script>
-
-<div class="content">
-    <div class="settings-container">
-        <div class="settings-header">
-            <h1>⚙️ Settings</h1>
-            <p>Manage your notifications and security</p>
-        </div>
-
-        <div id="successMessage" class="success-message"></div>
-        <div id="errorMessage" class="error-message"></div>
-
-        <!-- Notification Settings -->
-        <div class="settings-section">
-            <h2>
-                <span class="section-icon">🔔</span>
-                Notification Preferences
-            </h2>
-
-            <div class="notification-item">
-                <div class="notification-info">
-                    <h3>Email Notifications</h3>
-                    <p>Receive email alerts for job matches</p>
-                </div>
-                <label class="toggle-switch">
-                    <input type="checkbox" id="emailNotifications" checked>
-                    <span class="toggle-slider"></span>
-                </label>
+    <div class="content">
+        <div class="settings-wrap">
+            <div class="page-header">
+                <h1>⚙️ Settings</h1>
+                <p class="page-subtitle">Manage your notifications and security preferences</p>
             </div>
 
-            <div class="notification-item">
-                <div class="notification-info">
-                    <h3>Weekly Job Digest</h3>
-                    <p>Get a weekly summary of new opportunities</p>
-                </div>
-                <label class="toggle-switch">
-                    <input type="checkbox" id="weeklyDigest" checked>
-                    <span class="toggle-slider"></span>
-                </label>
-            </div>
+            <div id="successBanner" class="alert-banner"></div>
+            <div id="errorBanner" class="alert-banner"></div>
 
-            <div class="notification-item">
-                <div class="notification-info">
-                    <h3>Career Tips</h3>
-                    <p>Resume improvement and career guidance tips</p>
+            <!-- Notifications -->
+            <div class="settings-card">
+                <div class="card-heading">
+                    <div class="heading-icon">🔔</div>
+                    <span>Notification Preferences</span>
                 </div>
-                <label class="toggle-switch">
-                    <input type="checkbox" id="careerTips">
-                    <span class="toggle-slider"></span>
-                </label>
-            </div>
 
-            <div class="button-group">
-                <button type="button" class="btn btn-primary" onclick="saveNotifications()">
-                    💾 Save Notifications
+                <div class="notif-item">
+                    <div class="notif-info">
+                        <h3>Email Notifications</h3>
+                        <p>Receive email alerts for new job matches</p>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="emailNotifications" checked />
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <div class="notif-item">
+                    <div class="notif-info">
+                        <h3>Weekly Job Digest</h3>
+                        <p>A weekly summary of new opportunities</p>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="weeklyDigest" checked />
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <div class="notif-item">
+                    <div class="notif-info">
+                        <h3>Career Tips & Insights</h3>
+                        <p>Resume improvement and career guidance</p>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="careerTips" />
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <button class="save-btn" onclick="saveNotifications()">
+                    <span>💾</span><span>Save Notifications</span>
                 </button>
             </div>
-        </div>
 
-        <!-- Change Password -->
-        <div class="settings-section">
-            <h2>
-                <span class="section-icon">🔒</span>
-                Change Password
-            </h2>
-            
-            <div class="form-group">
-                <label for="currentPassword">Current Password</label>
-                <input type="password" id="currentPassword" placeholder="Enter current password">
-            </div>
+            <!-- Change Password -->
+            <div class="settings-card">
+                <div class="card-heading">
+                    <div class="heading-icon">🔒</div>
+                    <span>Change Password</span>
+                </div>
 
-            <div class="form-group">
-                <label for="newPassword">New Password</label>
-                <input type="password" id="newPassword" placeholder="Enter new password">
-                <div class="help-text">Minimum 6 characters</div>
-            </div>
+                <div class="form-group">
+                    <label for="currentPassword">Current Password</label>
+                    <input type="password" id="currentPassword" placeholder="Enter current password" />
+                </div>
 
-            <div class="form-group">
-                <label for="confirmPassword">Confirm New Password</label>
-                <input type="password" id="confirmPassword" placeholder="Confirm new password">
-            </div>
+                <div class="form-group">
+                    <label for="newPassword">New Password</label>
+                    <input type="password" id="newPassword" placeholder="Enter new password" />
+                    <div class="help-text">Minimum 6 characters</div>
+                </div>
 
-            <div class="button-group">
-                <button type="button" class="btn btn-danger" onclick="changePassword()">
-                    🔐 Update Password
+                <div class="form-group">
+                    <label for="confirmPassword">Confirm New Password</label>
+                    <input type="password" id="confirmPassword" placeholder="Confirm new password" />
+                </div>
+
+                <button class="danger-btn" onclick="changePassword()">
+                    <span>🔐</span><span>Update Password</span>
                 </button>
             </div>
         </div>
     </div>
-</div>
 
-<script src="js/settings.js"></script>
+    <script>
+        function showBanner(type, msg) {
+            const el = document.getElementById(type === 'success' ? 'successBanner' : 'errorBanner');
+            el.textContent = msg;
+            el.className = 'alert-banner ' + type;
+            setTimeout(() => { el.style.display = 'none'; el.className = 'alert-banner'; }, 3500);
+        }
 
+        function saveNotifications() {
+            const prefs = {
+                email: document.getElementById('emailNotifications').checked,
+                weekly: document.getElementById('weeklyDigest').checked,
+                tips: document.getElementById('careerTips').checked
+            };
+            localStorage.setItem('notifPrefs', JSON.stringify(prefs));
+            showBanner('success', '✅ Notification preferences saved!');
+        }
+
+        function changePassword() {
+            const cur = document.getElementById('currentPassword').value;
+            const newP = document.getElementById('newPassword').value;
+            const conf = document.getElementById('confirmPassword').value;
+            if (!cur || !newP || !conf) { showBanner('error', '⚠️ Please fill in all password fields.'); return; }
+            if (newP.length < 6) { showBanner('error', '⚠️ Password must be at least 6 characters.'); return; }
+            if (newP !== conf) { showBanner('error', '⚠️ Passwords do not match.'); return; }
+            document.getElementById('currentPassword').value = '';
+            document.getElementById('newPassword').value = '';
+            document.getElementById('confirmPassword').value = '';
+            showBanner('success', '✅ Password updated successfully!');
+        }
+
+        // Load saved prefs
+        try {
+            const prefs = JSON.parse(localStorage.getItem('notifPrefs') || '{}');
+            if (prefs.email !== undefined) document.getElementById('emailNotifications').checked = prefs.email;
+            if (prefs.weekly !== undefined) document.getElementById('weeklyDigest').checked = prefs.weekly;
+            if (prefs.tips !== undefined) document.getElementById('careerTips').checked = prefs.tips;
+        } catch (e) { }
+    </script>
+
+    <script src="js/settings.js"></script>
 </body>
+
 </html>

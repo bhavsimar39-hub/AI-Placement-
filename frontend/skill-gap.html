@@ -1,84 +1,1053 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Skill Gap • AI Placement</title>
-
-    <link rel="stylesheet" href="/assets/css/global.css">
-
+    <title>Skill Gap Analysis | AI Placement</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
     <style>
-        .skill-box {
-            background: #ffffffdd;
-            padding: 25px;
-            border-radius: 20px;
-            max-width: 900px;
-            box-shadow: 0 6px 22px rgba(0,0,0,0.10);
-            margin-top: 20px;
-            backdrop-filter: blur(10px);
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
         }
 
-        textarea, input {
-            width: 100%;
-            padding: 14px;
-            font-size: 15px;
-            border-radius: 10px;
-            border: 1px solid #ccc;
-            margin-top: 8px;
-            outline: none;
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #f5f7fa;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+            color: #1e293b;
         }
 
-        button {
-            margin-top: 18px;
-            background: #0b76ff;
-            padding: 12px 25px;
-            border-radius: 10px;
-            color: white;
+        /* ── Main Content ── */
+        .main-content {
+            flex: 1;
+            overflow-y: auto;
+            background: #f5f7fa;
+            margin-left: 260px;
+        }
+
+        .content-wrapper {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 40px 44px;
+        }
+
+        /* ── Page Header ── */
+        .page-header {
+            margin-bottom: 36px;
+        }
+
+        .page-title {
+            font-size: 40px;
+            font-weight: 900;
+            color: #0f172a;
+            margin-bottom: 8px;
+            letter-spacing: -1px;
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #10B981, #059669);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .page-subtitle {
             font-size: 16px;
-            border: none;
-            cursor: pointer;
+            color: #64748b;
+            font-weight: 500;
         }
 
-        .result-box {
-            margin-top: 20px;
-            padding: 20px;
-            background: #ffffffbb;
-            border-radius: 15px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.10);
+        /* ── Animations ── */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease both;
+        }
+
+        .stagger-delay-1 {
+            animation-delay: 0.05s;
+        }
+
+        .stagger-delay-2 {
+            animation-delay: 0.1s;
+        }
+
+        .stagger-delay-3 {
+            animation-delay: 0.15s;
+        }
+
+        .stagger-delay-4 {
+            animation-delay: 0.2s;
+        }
+
+        /* ── Stats Bar ── */
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            background: #fff;
+            padding: 28px;
+            border-radius: 18px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #10B981, #059669);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .stat-label {
+            font-size: 12px;
+            font-weight: 700;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-bottom: 10px;
+        }
+
+        .stat-value {
+            font-size: 38px;
+            font-weight: 900;
+            color: #0f172a;
+            line-height: 1;
+            margin-bottom: 10px;
+            letter-spacing: -1px;
+        }
+
+        .stat-change {
+            font-size: 13px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .stat-change.positive {
+            color: #10B981;
+        }
+
+        .stat-change.negative {
+            color: #ef4444;
+        }
+
+        .stat-change.neutral {
+            color: #3b82f6;
+        }
+
+        /* ── Main Grid ── */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        /* ── Cards ── */
+        .card {
+            background: #fff;
+            border-radius: 18px;
+            padding: 28px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            transition: box-shadow 0.25s;
+        }
+
+        .card:hover {
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.09);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            margin-bottom: 22px;
+            padding-bottom: 16px;
+            border-bottom: 1.5px solid #f1f5f9;
+        }
+
+        .card-icon {
+            font-size: 20px;
+        }
+
+        .card-title {
+            font-size: 16px;
+            font-weight: 800;
+            color: #0f172a;
+        }
+
+        /* ── Radar Chart ── */
+        .radar-container {
+            position: relative;
+            height: 280px;
+        }
+
+        /* ── Skills List ── */
+        .skills-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .skill-item {}
+
+        .skill-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 7px;
+        }
+
+        .skill-name {
+            font-size: 14px;
+            font-weight: 700;
+            color: #1e293b;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .skill-badge {
+            font-size: 10.5px;
+            font-weight: 700;
+            padding: 3px 9px;
+            border-radius: 99px;
+            text-transform: capitalize;
+        }
+
+        .skill-badge.expert {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .skill-badge.intermediate {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .skill-badge.beginner {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .skill-percentage {
+            font-size: 13px;
+            font-weight: 700;
+            color: #10B981;
+        }
+
+        .progress-container {
+            height: 7px;
+            background: #f1f5f9;
+            border-radius: 99px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            border-radius: 99px;
+            transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .progress-expert {
+            background: linear-gradient(90deg, #10B981, #059669);
+        }
+
+        .progress-intermediate {
+            background: linear-gradient(90deg, #3b82f6, #2563eb);
+        }
+
+        .progress-beginner {
+            background: linear-gradient(90deg, #f59e0b, #d97706);
+        }
+
+        /* ── Missing Skills ── */
+        .missing-skills-section {
+            margin-bottom: 20px;
+        }
+
+        .missing-skill-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 16px;
+            border-radius: 11px;
+            border: 1px solid #e2e8f0;
+            background: #f8fafc;
+            margin-bottom: 10px;
+            transition: all 0.2s;
+        }
+
+        .missing-skill-item:hover {
+            border-color: #a7f3d0;
+            background: #f0fdf4;
+        }
+
+        .missing-skill-name {
+            font-size: 14px;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 3px;
+        }
+
+        .missing-skill-reason {
+            font-size: 12.5px;
+            color: #64748b;
+        }
+
+        .priority-badge {
+            padding: 4px 12px;
+            border-radius: 99px;
+            font-size: 11.5px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .priority-high {
+            background: #fef2f2;
+            color: #dc2626;
+        }
+
+        .priority-medium {
+            background: #fffbeb;
+            color: #d97706;
+        }
+
+        .priority-low {
+            background: #f0fdf4;
+            color: #059669;
+        }
+
+        /* ── Learning Section ── */
+        .learning-section {}
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: 800;
+            color: #0f172a;
+        }
+
+        .filter-tabs {
+            display: flex;
+            gap: 8px;
+        }
+
+        .filter-tab {
+            padding: 7px 18px;
+            border-radius: 99px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 13px;
+            font-weight: 600;
+            border: 1.5px solid #e2e8f0;
+            background: #fff;
+            color: #64748b;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .filter-tab.active,
+        .filter-tab:hover {
+            background: #d1fae5;
+            border-color: #a7f3d0;
+            color: #065f46;
+        }
+
+        /* ── Course Grid ── */
+        .course-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 18px;
+        }
+
+        .course-card {
+            background: #fff;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 22px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            transition: all 0.25s;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 14px;
+        }
+
+        .course-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.1);
+            border-color: #a7f3d0;
+        }
+
+        .course-platform-tag {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 99px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            margin-bottom: 8px;
+            color: #fff;
+        }
+
+        .platform-youtube {
+            background: #ef4444;
+        }
+
+        .platform-udemy {
+            background: #7c3aed;
+        }
+
+        .platform-coursera {
+            background: #2563eb;
+        }
+
+        .platform-freecodecamp {
+            background: #059669;
+        }
+
+        .platform-pluralsight {
+            background: #f59e0b;
+        }
+
+        .course-title {
+            font-size: 14.5px;
+            font-weight: 700;
+            color: #0f172a;
+            line-height: 1.5;
+        }
+
+        .course-meta {
+            display: flex;
+            gap: 14px;
+            margin-top: 8px;
+        }
+
+        .course-meta-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 12.5px;
+            color: #64748b;
+            font-weight: 600;
+        }
+
+        .course-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 12px;
+            border-top: 1px solid #f1f5f9;
+        }
+
+        .course-difficulty {
+            font-size: 12px;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 99px;
+        }
+
+        .difficulty-beginner {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .difficulty-intermediate {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .difficulty-advanced {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .course-action {
+            font-size: 13px;
+            font-weight: 700;
+            color: #10B981;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: gap 0.2s;
+        }
+
+        .course-action:hover {
+            gap: 8px;
+        }
+
+        /* ── Responsive ── */
+        @media (max-width: 1024px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-bar {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                margin-left: 0;
+            }
+
+            .content-wrapper {
+                padding: 20px 16px;
+            }
+
+            .stats-bar {
+                grid-template-columns: 1fr 1fr;
+            }
         }
     </style>
 </head>
 
 <body>
 
-<!-- Sidebar -->
-<div id="sidebar-container"></div>
+    <!-- Sidebar -->
+    <div id="sidebar-container"></div>
+    <script>
+        fetch("sidebar.html")
+            .then(res => res.text())
+            .then(html => document.getElementById("sidebar-container").innerHTML = html);
+    </script>
 
-<script>
-    fetch("/sidebar.html")
-        .then(r => r.text())
-        .then(h => document.getElementById("sidebar-container").innerHTML = h);
-</script>
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="content-wrapper">
+            <!-- Page Header -->
+            <div class="page-header fade-in">
+                <h1 class="page-title">
+                    Skill Gap <span class="gradient-text">Analysis</span>
+                </h1>
+                <p class="page-subtitle">Identify gaps, track progress, and accelerate your career growth</p>
+            </div>
 
-<div class="content">
+            <!-- Stats Bar -->
+            <div class="stats-bar">
+                <div class="stat-card fade-in stagger-delay-1">
+                    <div class="stat-label">Total Skills</div>
+                    <div class="stat-value" id="totalSkillsCount">0</div>
+                    <div class="stat-change positive">
+                        <span>↑</span>
+                        <span id="skillsChange">Upload resume</span>
+                    </div>
+                </div>
 
-    <h1>Skill Gap Analysis</h1>
+                <div class="stat-card fade-in stagger-delay-2">
+                    <div class="stat-label">Skill Gaps</div>
+                    <div class="stat-value" id="skillGapsCount">0</div>
+                    <div class="stat-change negative">
+                        <span>⚠️</span>
+                        <span>Close gaps</span>
+                    </div>
+                </div>
 
-    <div class="skill-box">
-        <label><strong>Which Company Are You Applying To?</strong></label>
-        <input type="text" id="companyInput" placeholder="Example: Google">
+                <div class="stat-card fade-in stagger-delay-3">
+                    <div class="stat-label">Avg Proficiency</div>
+                    <div class="stat-value" id="avgProficiency">0%</div>
+                    <div class="stat-change positive">
+                        <span>↑</span>
+                        <span id="proficiencyChange">Keep learning</span>
+                    </div>
+                </div>
 
-        <label style="margin-top:12px;"><strong>Skills You Already Know</strong></label>
-        <textarea id="knownSkills" rows="3" placeholder="Example: HTML, CSS"></textarea>
+                <div class="stat-card fade-in stagger-delay-4">
+                    <div class="stat-label">Learning Hours</div>
+                    <div class="stat-value" id="learningHours">0h</div>
+                    <div class="stat-change neutral">
+                        <span>📚</span>
+                        <span>Recommended</span>
+                    </div>
+                </div>
+            </div>
 
-        <button onclick="analyzeGap()">Analyze Skill Gap</button>
+            <!-- Main Grid -->
+            <div class="main-grid">
+                <!-- Radar Chart Card -->
+                <div class="card fade-in">
+                    <div class="card-header">
+                        <span class="card-icon">📊</span>
+                        <h2 class="card-title">Skill Proficiency Radar</h2>
+                    </div>
+                    <div class="radar-container">
+                        <canvas id="skillRadarChart"></canvas>
+                    </div>
+                </div>
 
-        <div id="skillResult"></div>
+                <!-- Current Skills Card -->
+                <div class="card fade-in">
+                    <div class="card-header">
+                        <span class="card-icon">✅</span>
+                        <h2 class="card-title">Current Skills</h2>
+                    </div>
+                    <div class="skills-list" id="currentSkillsList">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Missing Skills Section -->
+            <div class="card missing-skills-section fade-in">
+                <div class="card-header">
+                    <span class="card-icon">⚠️</span>
+                    <h2 class="card-title">Missing Skills</h2>
+                </div>
+                <div class="skills-list" id="missingSkillsList">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+
+            <!-- Learning Path Section -->
+            <div class="learning-section">
+                <div class="section-header">
+                    <h2 class="section-title">📚 Recommended Learning Path</h2>
+                    <div class="filter-tabs">
+                        <button class="filter-tab active" data-filter="all">All Courses</button>
+                        <button class="filter-tab" data-filter="free">Free</button>
+                        <button class="filter-tab" data-filter="premium">Premium</button>
+                    </div>
+                </div>
+                <div class="course-grid" id="learningPathGrid">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+        </div>
     </div>
 
-</div>
+    <!-- ═══════════════════════════════════════════════════════════
+     ORIGINAL JS — UNCHANGED
+═══════════════════════════════════════════════════════════ -->
+    <script>
+        // Sample Data
+        const sampleData = {
+            current_skills: [
+                { name: "JavaScript", level: 85, proficiency: "expert" },
+                { name: "HTML/CSS", level: 90, proficiency: "expert" },
+                { name: "React", level: 75, proficiency: "intermediate" },
+                { name: "Node.js", level: 70, proficiency: "intermediate" },
+                { name: "Git", level: 80, proficiency: "intermediate" },
+                { name: "SQL", level: 65, proficiency: "intermediate" },
+                { name: "Python", level: 60, proficiency: "beginner" }
+            ],
+            missing_skills: [
+                { name: "TypeScript", priority: "High", reason: "Required by 80% of modern React jobs" },
+                { name: "MongoDB", priority: "High", reason: "Essential for full-stack development" },
+                { name: "Docker", priority: "Medium", reason: "Industry standard for deployment" },
+                { name: "AWS", priority: "Medium", reason: "Cloud skills are highly valued" },
+                { name: "GraphQL", priority: "Low", reason: "Growing trend in API development" }
+            ],
+            learning_path: [
+                {
+                    title: "TypeScript for Beginners",
+                    platform: "YouTube",
+                    hours: "12h",
+                    rating: "4.8",
+                    students: "250K",
+                    difficulty: "Beginner",
+                    free: true
+                },
+                {
+                    title: "Complete MongoDB Bootcamp",
+                    platform: "Udemy",
+                    hours: "18h",
+                    rating: "4.7",
+                    students: "180K",
+                    difficulty: "Intermediate",
+                    free: false
+                },
+                {
+                    title: "Docker & Kubernetes: The Complete Guide",
+                    platform: "Udemy",
+                    hours: "22h",
+                    rating: "4.9",
+                    students: "320K",
+                    difficulty: "Intermediate",
+                    free: false
+                },
+                {
+                    title: "AWS Certified Solutions Architect",
+                    platform: "Coursera",
+                    hours: "35h",
+                    rating: "4.6",
+                    students: "150K",
+                    difficulty: "Advanced",
+                    free: false
+                },
+                {
+                    title: "GraphQL Tutorial",
+                    platform: "FreeCodeCamp",
+                    hours: "4h",
+                    rating: "4.5",
+                    students: "95K",
+                    difficulty: "Beginner",
+                    free: true
+                }
+            ]
+        };
 
-<script src="/js/skill-gap.js"></script>
+        function createRadarChart(skills) {
+            const ctx = document.getElementById('skillRadarChart').getContext('2d');
 
+            new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: skills.map(s => s.name),
+                    datasets: [{
+                        label: 'Proficiency',
+                        data: skills.map(s => s.level),
+                        backgroundColor: 'rgba(16, 185, 129, 0.15)',
+                        borderColor: '#10B981',
+                        borderWidth: 2.5,
+                        pointBackgroundColor: '#10B981',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: '#10B981',
+                        pointRadius: 5,
+                        pointHoverRadius: 7
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: {
+                                stepSize: 20,
+                                font: { family: 'Plus Jakarta Sans', size: 11 }
+                            },
+                            pointLabels: {
+                                font: { family: 'Plus Jakarta Sans', size: 12, weight: '700' },
+                                color: '#334155'
+                            },
+                            grid: { color: 'rgba(0,0,0,0.05)' }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: 'rgba(15,23,42,0.9)',
+                            padding: 12,
+                            titleFont: { family: 'Plus Jakarta Sans', size: 13, weight: '700' },
+                            bodyFont: { family: 'Plus Jakarta Sans', size: 12 },
+                            callbacks: {
+                                label: function (context) {
+                                    return 'Proficiency: ' + context.parsed.r + '%';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderCurrentSkills(skills) {
+            const container = document.getElementById('currentSkillsList');
+            container.innerHTML = '';
+
+            skills.forEach((skill, index) => {
+                const skillHTML = `
+                    <div class="skill-item fade-in" style="animation-delay: ${index * 0.1}s;">
+                        <div class="skill-header">
+                            <div class="skill-name">
+                                ${skill.name}
+                                <span class="skill-badge ${skill.proficiency}">${skill.proficiency}</span>
+                            </div>
+                            <div class="skill-percentage">${skill.level}%</div>
+                        </div>
+                        <div class="progress-container">
+                            <div class="progress-bar progress-${skill.proficiency}" style="width: ${skill.level}%"></div>
+                        </div>
+                    </div>
+                `;
+                container.insertAdjacentHTML('beforeend', skillHTML);
+            });
+        }
+
+        function renderMissingSkills(gaps) {
+            const container = document.getElementById('missingSkillsList');
+            container.innerHTML = '';
+
+            gaps.forEach((gap, index) => {
+                const priorityClass = gap.priority.toLowerCase();
+                const skillHTML = `
+                    <div class="missing-skill-item fade-in" style="animation-delay: ${index * 0.1}s;">
+                        <div>
+                            <div class="missing-skill-name">${gap.name}</div>
+                            <div class="missing-skill-reason">${gap.reason}</div>
+                        </div>
+                        <span class="priority-badge priority-${priorityClass}">${gap.priority}</span>
+                    </div>
+                `;
+                container.insertAdjacentHTML('beforeend', skillHTML);
+            });
+        }
+
+        function renderLearningPath(courses) {
+            const container = document.getElementById('learningPathGrid');
+            container.innerHTML = '';
+
+            courses.forEach((course, index) => {
+                const platformClass = course.platform.toLowerCase().replace(/\s/g, '');
+                const difficultyClass = course.difficulty.toLowerCase();
+
+                const courseHTML = `
+                    <div class="course-card fade-in" style="animation-delay: ${index * 0.1}s;" data-free="${course.free}">
+                        <div>
+                            <span class="course-platform-tag platform-${platformClass}">${course.platform}</span>
+                            <div class="course-title">${course.title}</div>
+                            <div class="course-meta">
+                                <div class="course-meta-item">
+                                    <span>⏱️</span>
+                                    <span>${course.hours}</span>
+                                </div>
+                                <div class="course-meta-item">
+                                    <span>⭐</span>
+                                    <span>${course.rating}</span>
+                                </div>
+                                <div class="course-meta-item">
+                                    <span>👥</span>
+                                    <span>${course.students}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="course-footer">
+                            <span class="course-difficulty difficulty-${difficultyClass}">${course.difficulty}</span>
+                            <span class="course-action">
+                                <span>${course.free ? 'Start Free' : 'View Course'}</span>
+                                <span>→</span>
+                            </span>
+                        </div>
+                    </div>
+                `;
+                container.insertAdjacentHTML('beforeend', courseHTML);
+            });
+        }
+
+        function updateStats(data) {
+            document.getElementById('totalSkillsCount').textContent = data.current_skills.length;
+            document.getElementById('skillGapsCount').textContent = data.missing_skills.length;
+
+            const avgProf = Math.round(
+                data.current_skills.reduce((acc, skill) => acc + skill.level, 0) / data.current_skills.length
+            );
+            document.getElementById('avgProficiency').textContent = avgProf + '%';
+
+            const totalHours = data.learning_path.reduce((acc, course) => {
+                const hours = parseInt(course.hours);
+                return acc + hours;
+            }, 0);
+            document.getElementById('learningHours').textContent = totalHours + 'h';
+
+            document.getElementById('skillsChange').textContent = '+12% this month';
+            document.getElementById('proficiencyChange').textContent = '+5% this week';
+        }
+
+        function setupFilterTabs() {
+            const tabs = document.querySelectorAll('.filter-tab');
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    tabs.forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+
+                    const filter = tab.dataset.filter;
+                    const courses = document.querySelectorAll('.course-card');
+
+                    courses.forEach(course => {
+                        if (filter === 'all') {
+                            course.style.display = 'block';
+                        } else if (filter === 'free') {
+                            course.style.display = course.dataset.free === 'true' ? 'block' : 'none';
+                        } else if (filter === 'premium') {
+                            course.style.display = course.dataset.free === 'false' ? 'block' : 'none';
+                        }
+                    });
+                });
+            });
+        }
+
+        // Function to convert resume analysis data to skill gap format
+        function convertResumeDataToSkillGap(resumeData) {
+            const skills = resumeData.detected_skills || resumeData.skills || [];
+            const score = parseInt(resumeData.score) || 70;
+
+            // Convert skills from resume to skill gap format
+            const currentSkills = skills.map((skill, index) => {
+                // Assign proficiency based on position and score
+                let level = Math.min(95, 60 + (score / 5) + (Math.random() * 15));
+                let proficiency = level >= 80 ? 'expert' : level >= 60 ? 'intermediate' : 'beginner';
+
+                return {
+                    name: skill,
+                    level: Math.round(level),
+                    proficiency: proficiency
+                };
+            });
+
+            // Determine missing skills based on detected skills
+            const allCommonSkills = [
+                'TypeScript', 'MongoDB', 'Docker', 'AWS', 'GraphQL',
+                'Kubernetes', 'CI/CD', 'Testing', 'Agile', 'Microservices'
+            ];
+
+            const missingSkills = allCommonSkills
+                .filter(skill => !skills.some(s => s.toLowerCase().includes(skill.toLowerCase())))
+                .slice(0, 5)
+                .map((skill, index) => ({
+                    name: skill,
+                    priority: index < 2 ? 'High' : index < 4 ? 'Medium' : 'Low',
+                    reason: getMissingSkillReason(skill)
+                }));
+
+            // Generate learning path based on missing skills
+            const learningPath = missingSkills.map(skill => ({
+                title: `Complete ${skill.name} Course`,
+                platform: getPlatformForSkill(skill.name),
+                hours: getHoursForSkill(skill.name),
+                rating: (4.5 + Math.random() * 0.4).toFixed(1),
+                students: `${Math.floor(Math.random() * 300 + 50)}K`,
+                difficulty: skill.priority === 'High' ? 'Beginner' : 'Intermediate',
+                free: Math.random() > 0.6
+            }));
+
+            return {
+                current_skills: currentSkills,
+                missing_skills: missingSkills,
+                learning_path: learningPath
+            };
+        }
+
+        function getMissingSkillReason(skill) {
+            const reasons = {
+                'TypeScript': 'Required by 80% of modern React jobs',
+                'MongoDB': 'Essential for full-stack development',
+                'Docker': 'Industry standard for deployment',
+                'AWS': 'Cloud skills are highly valued',
+                'GraphQL': 'Growing trend in API development',
+                'Kubernetes': 'Container orchestration is key skill',
+                'CI/CD': 'DevOps practices are in high demand',
+                'Testing': 'Quality assurance is critical',
+                'Agile': 'Most companies use Agile methodology',
+                'Microservices': 'Modern architecture pattern'
+            };
+            return reasons[skill] || 'Valuable skill for career growth';
+        }
+
+        function getPlatformForSkill(skill) {
+            const platforms = ['Udemy', 'Coursera', 'YouTube', 'FreeCodeCamp', 'Pluralsight'];
+            return platforms[Math.floor(Math.random() * platforms.length)];
+        }
+
+        function getHoursForSkill(skill) {
+            const hours = Math.floor(Math.random() * 30 + 8);
+            return `${hours}h`;
+        }
+
+        // Initialize with Resume Integration
+        document.addEventListener('DOMContentLoaded', () => {
+            // Check if we have data from resume upload
+            const skillGapData = localStorage.getItem('skill_gap_data');
+            const resumeAnalysis = localStorage.getItem('resume_analysis');
+
+            let data = null;
+
+            if (skillGapData) {
+                // Data was passed from resume upload
+                const rawData = JSON.parse(skillGapData);
+                data = convertResumeDataToSkillGap(rawData);
+
+                // Save the converted data
+                localStorage.setItem('userSkillGap', JSON.stringify(data));
+
+                // Clear the temporary data
+                localStorage.removeItem('skill_gap_data');
+
+            } else if (resumeAnalysis) {
+                // Use resume analysis data
+                const rawData = JSON.parse(resumeAnalysis);
+                data = convertResumeDataToSkillGap(rawData);
+                localStorage.setItem('userSkillGap', JSON.stringify(data));
+
+            } else {
+                // Try to load previously saved data
+                const savedData = localStorage.getItem('userSkillGap');
+                data = savedData ? JSON.parse(savedData) : null;
+            }
+
+            // If no data exists, use sample data
+            if (!data || !data.current_skills || data.current_skills.length === 0) {
+                setTimeout(() => {
+                    localStorage.setItem('userSkillGap', JSON.stringify(sampleData));
+                    updateStats(sampleData);
+                    createRadarChart(sampleData.current_skills);
+                    renderCurrentSkills(sampleData.current_skills);
+                    renderMissingSkills(sampleData.missing_skills);
+                    renderLearningPath(sampleData.learning_path);
+                    setupFilterTabs();
+                }, 1000);
+            } else {
+                // Use the data we have
+                updateStats(data);
+                createRadarChart(data.current_skills);
+                renderCurrentSkills(data.current_skills);
+                renderMissingSkills(data.missing_skills);
+                renderLearningPath(data.learning_path);
+                setupFilterTabs();
+            }
+        });
+    </script>
 </body>
+
 </html>

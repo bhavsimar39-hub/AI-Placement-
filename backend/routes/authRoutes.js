@@ -37,9 +37,17 @@ async function sendEmail(to, subject, html) {
 // -------------------- SIGNUP --------------------
 router.post("/signup", async (req, res) => {
   try {
-    const { name, email, password } = req.body;
+    const { name, email, password, role, phone } = req.body;
 
-    const userExists = await User.findOne({ email });
+    // Validate input
+    if (!name || !email || !password) {
+      return res.status(400).json({ 
+        success: false,
+        message: "Please provide name, email, and password" 
+      });
+    }
+
+    const userExists = await User.findOne({ email: email.toLowerCase() });
     if (userExists) {
       return res.status(400).json({ 
         success: false,
@@ -51,14 +59,20 @@ router.post("/signup", async (req, res) => {
 
     const user = await User.create({
       name,
-      email,
+      email: email.toLowerCase(),
       password: hashedPassword,
+      role: role || 'student',
+      phone
     });
 
     // Generate JWT token
     const token = jwt.sign(
-      { userId: user._id },
-      process.env.JWT_SECRET,
+      { 
+        userId: user._id,
+        email: user.email,
+        role: user.role 
+      },
+      process.env.JWT_SECRET || 'your_jwt_secret_key',
       { expiresIn: "30d" }
     );
 
@@ -90,7 +104,8 @@ router.post("/signup", async (req, res) => {
             <p>Thank you for signing up! Your account has been successfully created.</p>
             <p><strong>Account Details:</strong></p>
             <p>📧 Email: ${email}<br>
-            📅 Registered: ${new Date().toLocaleDateString()}</p>
+            📅 Registered: ${new Date().toLocaleDateString()}<br>
+            👤 Role: ${user.role}</p>
             <p>You can now access all features including:</p>
             <ul>
               <li>Resume Analysis</li>
@@ -115,7 +130,7 @@ router.post("/signup", async (req, res) => {
     console.log("✅ Signup successful - User:", user.email);
     console.log("✅ Token generated - Length:", token.length);
 
-    return res.json({
+    return res.status(201).json({
       success: true,
       message: "Signup successful! Check your email.",
       token,
@@ -123,6 +138,7 @@ router.post("/signup", async (req, res) => {
         id: user._id,
         name: user.name,
         email: user.email,
+        role: user.role
       },
     });
   } catch (error) {
@@ -140,11 +156,19 @@ router.post("/login", async (req, res) => {
   try {
     const { email, password } = req.body;
 
-    const user = await User.findOne({ email });
+    // Validate input
+    if (!email || !password) {
+      return res.status(400).json({ 
+        success: false,
+        message: "Please provide email and password" 
+      });
+    }
+
+    const user = await User.findOne({ email: email.toLowerCase() });
     if (!user) {
       return res.status(400).json({ 
         success: false,
-        message: "Invalid email!" 
+        message: "Invalid credentials" 
       });
     }
 
@@ -152,14 +176,18 @@ router.post("/login", async (req, res) => {
     if (!match) {
       return res.status(400).json({ 
         success: false,
-        message: "Wrong password!" 
+        message: "Invalid credentials" 
       });
     }
 
     // Generate JWT token
     const token = jwt.sign(
-      { userId: user._id },
-      process.env.JWT_SECRET,
+      { 
+        userId: user._id,
+        email: user.email,
+        role: user.role 
+      },
+      process.env.JWT_SECRET || 'your_jwt_secret_key',
       { expiresIn: "30d" }
     );
 
@@ -223,7 +251,7 @@ router.post("/login", async (req, res) => {
     console.log("✅ Token generated - Length:", token.length);
     console.log("📧 Login notification email sent to:", email);
 
-    return res.json({
+    return res.status(200).json({
       success: true,
       message: "Login successful!",
       token,
@@ -231,6 +259,9 @@ router.post("/login", async (req, res) => {
         id: user._id,
         name: user.name,
         email: user.email,
+        role: user.role,
+        skills: user.skills,
+        profile: user.profile
       },
     });
 
@@ -240,6 +271,46 @@ router.post("/login", async (req, res) => {
       success: false,
       message: "Login error", 
       error: error.message 
+    });
+  }
+});
+
+// -------------------- GET CURRENT USER --------------------
+router.get("/me", async (req, res) => {
+  try {
+    // Get token from header
+    const token = req.header('Authorization')?.replace('Bearer ', '') || 
+                  req.header('x-auth-token');
+
+    if (!token) {
+      return res.status(401).json({ 
+        success: false,
+        message: 'No token, authorization denied' 
+      });
+    }
+
+    // Verify token
+    const decoded = jwt.verify(token, process.env.JWT_SECRET || 'your_jwt_secret_key');
+    
+    const user = await User.findById(decoded.userId).select('-password');
+    
+    if (!user) {
+      return res.status(404).json({ 
+        success: false,
+        message: 'User not found' 
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      user
+    });
+
+  } catch (error) {
+    console.error('Get profile error:', error);
+    res.status(401).json({ 
+      success: false,
+      message: 'Token is not valid' 
     });
   }
 });

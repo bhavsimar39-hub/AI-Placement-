@@ -1,273 +1,581 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Readiness Score • AI Placement</title>
-    <link rel="stylesheet" href="/assets/css/global.css">
+  <meta charset="UTF-8"/>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27><text y=%.9em font-size=%2790%27>🎯</text></svg>">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Readiness Score — AI Placement</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="/assets/css/global.css"/>
+  <style>
+    body { display:flex; min-height:100vh; background:#f5f7fa; font-family:'Plus Jakarta Sans',sans-serif; }
+    .content { flex:1; margin-left:260px; padding:36px 44px; overflow-x:hidden; }
+    @media(max-width:768px){ .content{ margin-left:0; padding:20px 16px; } }
 
-    <style>
-        .readiness-wrapper {
-            max-width: 900px;
-            margin: 0 auto;
-            padding: 40px 20px;
-        }
+    /* ── Header ── */
+    .page-header { margin-bottom:28px; }
+    .page-header h1 { font-size:28px; font-weight:800; color:#0f172a; letter-spacing:-0.6px; margin-bottom:4px; }
+    .page-subtitle { font-size:14px; color:#64748b; }
 
-        .page-header {
-            margin-bottom: 40px;
-        }
+    /* ── Live tag ── */
+    .live-tag {
+      display:inline-flex; align-items:center; gap:6px;
+      background:#f0fdf4; border:1px solid #a7f3d0;
+      color:#059669; font-size:12px; font-weight:700;
+      padding:4px 12px; border-radius:99px; margin-bottom:20px;
+    }
+    .live-dot { width:7px; height:7px; background:#10B981; border-radius:50%; animation:pulse 1.5s ease-in-out infinite; }
+    @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(0.8)} }
 
-        .page-header h1 {
-            font-size: 32px;
-            font-weight: 700;
-            color: #1a202c;
-            margin-bottom: 8px;
-        }
+    /* ── Grid ── */
+    .r-grid { display:grid; grid-template-columns:1fr 1.4fr; gap:24px; align-items:start; }
+    @media(max-width:1000px){ .r-grid{ grid-template-columns:1fr; } }
 
-        .page-header p {
-            font-size: 16px;
-            color: #718096;
-        }
+    /* ── LEFT: Inputs ── */
+    .left-col { display:flex; flex-direction:column; gap:16px; }
 
-        .input-card {
-            background: #fff;
-            padding: 28px;
-            border-radius: 12px;
-            margin-bottom: 24px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-            border: 1px solid #e2e8f0;
-            transition: all 0.3s ease;
-        }
+    .input-card {
+      background:#fff; border:1px solid #e2e8f0; border-radius:16px;
+      padding:22px 24px; box-shadow:0 2px 8px rgba(0,0,0,0.06);
+      position:relative; overflow:hidden; transition:box-shadow 0.2s,border-color 0.2s;
+    }
+    .input-card::before {
+      content:''; position:absolute; top:0; left:0; right:0; height:3px;
+      background:linear-gradient(90deg,#10B981,#059669);
+    }
+    .input-card.active { border-color:#a7f3d0; box-shadow:0 4px 16px rgba(16,185,129,0.12); }
 
-        .input-card:hover {
-            box-shadow: 0 4px 16px rgba(0,0,0,0.08);
-        }
+    .ic-label {
+      font-size:13px; font-weight:700; color:#334155;
+      margin-bottom:10px; display:flex; align-items:center; gap:7px;
+    }
+    .ic-badge {
+      font-size:11px; font-weight:700; padding:2px 8px;
+      border-radius:99px; background:#d1fae5; color:#065f46;
+    }
 
-        .input-card label {
-            display: block;
-            font-size: 15px;
-            font-weight: 600;
-            color: #2d3748;
-            margin-bottom: 10px;
-        }
+    .gpa-input-wrap { position:relative; }
+    .gpa-input {
+      width:100%; padding:14px 16px 14px 16px;
+      font-family:'Plus Jakarta Sans',sans-serif;
+      font-size:22px; font-weight:800; color:#0f172a;
+      background:#f8fafc; border:2px solid #e2e8f0;
+      border-radius:12px; outline:none; transition:all 0.2s;
+      letter-spacing:-0.5px;
+    }
+    .gpa-input:focus { border-color:#10B981; background:#fff; box-shadow:0 0 0 3px rgba(16,185,129,0.12); }
+    .gpa-input::placeholder { color:#cbd5e1; font-weight:500; font-size:18px; }
+    .gpa-hint { font-size:12px; color:#94a3b8; margin-top:7px; }
 
-        .input-box {
-            width: 100%;
-            padding: 14px 16px;
-            font-size: 15px;
-            border-radius: 10px;
-            border: 2px solid #e2e8f0;
-            background: #ffffff;
-            transition: all 0.3s ease;
-            outline: none;
-            font-family: inherit;
-        }
+    /* GPA live bar */
+    .gpa-level {
+      display:flex; align-items:center; gap:10px; margin-top:12px;
+    }
+    .gpa-level-track { flex:1; height:6px; background:#f1f5f9; border-radius:99px; overflow:hidden; }
+    .gpa-level-fill  { height:100%; border-radius:99px; width:0%; transition:width 0.5s ease,background 0.5s ease; }
+    .gpa-level-lbl   { font-size:12px; font-weight:700; min-width:60px; text-align:right; }
 
-        .input-box:focus {
-            border-color: #2563eb;
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
-        }
+    /* File upload zone */
+    .file-zone {
+      border:2px dashed #e2e8f0; border-radius:12px;
+      padding:20px; text-align:center;
+      cursor:pointer; transition:all 0.2s; background:#f8fafc;
+    }
+    .file-zone:hover { border-color:#10B981; background:#f0fdf4; }
+    .file-zone.has-file { border-color:#10B981; border-style:solid; background:#f0fdf4; }
+    .file-zone-icon { font-size:28px; margin-bottom:6px; }
+    .file-zone-text { font-size:13px; font-weight:600; color:#475569; }
+    .file-zone-sub  { font-size:11.5px; color:#94a3b8; margin-top:3px; }
+    .file-zone-name { font-size:13px; font-weight:700; color:#065f46; margin-top:6px; }
+    #fileInputHidden { display:none; }
 
-        input[type="file"].input-box {
-            padding: 12px;
-            cursor: pointer;
-        }
+    /* Skills from resume card */
+    .skills-card {
+      background:#fff; border:1px solid #e2e8f0; border-radius:16px;
+      padding:22px 24px; box-shadow:0 2px 8px rgba(0,0,0,0.06);
+    }
+    .skills-card-title { font-size:13px; font-weight:700; color:#334155; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; }
+    .skills-count { font-size:11px; background:#dbeafe; color:#1e40af; padding:2px 9px; border-radius:99px; font-weight:700; }
+    .skill-tags { display:flex; flex-wrap:wrap; gap:6px; }
+    .skill-tag {
+      padding:4px 11px; background:#f0fdf4; color:#065f46;
+      border:1px solid #a7f3d0; border-radius:99px;
+      font-size:12px; font-weight:600;
+    }
+    .skill-empty { font-size:13px; color:#94a3b8; font-style:italic; }
 
-        input[type="file"].input-box::file-selector-button {
-            padding: 8px 16px;
-            border-radius: 6px;
-            border: none;
-            background: #f7fafc;
-            color: #2d3748;
-            font-weight: 500;
-            cursor: pointer;
-            margin-right: 12px;
-            transition: all 0.2s ease;
-        }
+    /* ── RIGHT: Score panel ── */
+    .right-col { display:flex; flex-direction:column; gap:16px; }
 
-        input[type="file"].input-box::file-selector-button:hover {
-            background: #edf2f7;
-        }
+    /* Score ring card */
+    .score-ring-card {
+      background:linear-gradient(135deg,#10B981 0%,#059669 55%,#047857 100%);
+      border-radius:20px; padding:32px 28px;
+      position:relative; overflow:hidden;
+      box-shadow:0 10px 32px rgba(16,185,129,0.3);
+    }
+    .score-ring-card::before {
+      content:''; position:absolute; inset:0;
+      background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Ccircle cx='30' cy='30' r='20'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") repeat;
+      pointer-events:none;
+    }
 
-        .helper-text {
-            font-size: 13px;
-            color: #718096;
-            margin-top: 6px;
-        }
+    .score-ring-inner { position:relative; display:flex; align-items:center; gap:28px; }
 
-        .score-card {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            padding: 40px;
-            border-radius: 12px;
-            text-align: center;
-            margin: 32px 0;
-            box-shadow: 0 8px 24px rgba(102, 126, 234, 0.25);
-        }
+    /* SVG ring */
+    .ring-wrap { position:relative; width:130px; height:130px; flex-shrink:0; }
+    .ring-wrap svg { transform:rotate(-90deg); display:block; }
+    .ring-bg   { fill:none; stroke:rgba(255,255,255,0.15); stroke-width:12; }
+    .ring-fill { fill:none; stroke:#fff; stroke-width:12; stroke-linecap:round;
+                 stroke-dasharray:345; stroke-dashoffset:345;
+                 transition:stroke-dashoffset 1s cubic-bezier(0.4,0,0.2,1); }
+    .ring-center {
+      position:absolute; inset:0;
+      display:flex; flex-direction:column; align-items:center; justify-content:center;
+    }
+    .ring-pct  { font-size:26px; font-weight:900; color:#fff; letter-spacing:-1px; line-height:1; }
+    .ring-lbl  { font-size:10px; color:rgba(255,255,255,0.65); font-weight:700; text-transform:uppercase; letter-spacing:0.8px; margin-top:2px; }
 
-        .score-label {
-            color: rgba(255, 255, 255, 0.9);
-            font-size: 16px;
-            font-weight: 600;
-            margin-bottom: 12px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
+    .score-info { flex:1; position:relative; }
+    .score-grade { font-size:22px; font-weight:900; color:#fff; margin-bottom:6px; letter-spacing:-0.5px; }
+    .score-msg   { font-size:13.5px; color:rgba(255,255,255,0.82); line-height:1.6; margin-bottom:14px; }
 
-        .score-value {
-            font-size: 64px;
-            font-weight: 800;
-            color: #ffffff;
-            margin: 0;
-            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-        }
+    /* Mini stats in card */
+    .score-mini-stats { display:flex; gap:14px; }
+    .sms-item { background:rgba(255,255,255,0.15); border-radius:10px; padding:10px 14px; flex:1; }
+    .sms-val  { font-size:18px; font-weight:900; color:#fff; letter-spacing:-0.5px; }
+    .sms-lbl  { font-size:10px; color:rgba(255,255,255,0.65); font-weight:700; text-transform:uppercase; }
 
-        .score-description {
-            color: rgba(255, 255, 255, 0.95);
-            font-size: 15px;
-            margin-top: 12px;
-        }
+    /* Breakdown card */
+    .breakdown-card {
+      background:#fff; border:1px solid #e2e8f0;
+      border-radius:16px; padding:22px 24px;
+      box-shadow:0 2px 8px rgba(0,0,0,0.06);
+    }
+    .breakdown-title { font-size:14px; font-weight:800; color:#0f172a; margin-bottom:18px; display:flex; align-items:center; gap:8px; }
 
-        .primary-btn {
-            background: #2563eb;
-            color: #fff;
-            padding: 14px 32px;
-            border-radius: 10px;
-            font-size: 16px;
-            font-weight: 600;
-            border: none;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            width: 100%;
-            max-width: 300px;
-            display: block;
-            margin: 0 auto;
-        }
+    .bk-row { margin-bottom:14px; }
+    .bk-row:last-child { margin-bottom:0; }
+    .bk-top  { display:flex; justify-content:space-between; align-items:center; font-size:13px; font-weight:600; margin-bottom:6px; }
+    .bk-name { color:#475569; display:flex; align-items:center; gap:6px; }
+    .bk-icon { font-size:13px; }
+    .bk-right { display:flex; align-items:center; gap:8px; }
+    .bk-pts  { font-size:11.5px; color:#94a3b8; font-weight:600; }
+    .bk-pct  { font-size:13px; font-weight:800; color:#10B981; min-width:36px; text-align:right; }
+    .bk-track{ height:8px; background:#f1f5f9; border-radius:99px; overflow:hidden; }
+    .bk-fill { height:100%; border-radius:99px; width:0%; transition:width 1s cubic-bezier(0.4,0,0.2,1); }
 
-        .primary-btn:hover {
-            background: #1d4ed8;
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
-        }
+    /* Insights card */
+    .insights-card {
+      background:#fff; border:1px solid #e2e8f0;
+      border-radius:16px; padding:22px 24px;
+      box-shadow:0 2px 8px rgba(0,0,0,0.06);
+    }
+    .insights-title { font-size:14px; font-weight:800; color:#0f172a; margin-bottom:14px; display:flex; align-items:center; gap:8px; }
+    .insight-ico { width:30px; height:30px; background:linear-gradient(135deg,#d1fae5,#a7f3d0); border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:14px; }
 
-        .primary-btn:active {
-            transform: translateY(0);
-        }
+    .insight-item {
+      display:flex; gap:10px; align-items:flex-start;
+      padding:10px 12px; border-radius:10px; margin-bottom:8px;
+      font-size:13px; line-height:1.55;
+    }
+    .insight-item:last-child { margin-bottom:0; }
+    .insight-item.good    { background:#f0fdf4; border-left:3px solid #10B981; color:#065f46; }
+    .insight-item.warn    { background:#fffbeb; border-left:3px solid #f59e0b; color:#78350f; }
+    .insight-item.tip     { background:#eff6ff; border-left:3px solid #3b82f6; color:#1e3a8a; }
+    .insight-item.danger  { background:#fef2f2; border-left:3px solid #ef4444; color:#7f1d1d; }
+    .insight-ico-sm       { font-size:14px; flex-shrink:0; margin-top:1px; }
 
-        .ai-section {
-            margin-top: 48px;
-        }
+    .insight-empty { color:#94a3b8; font-style:italic; font-size:13px; text-align:center; padding:16px 0; }
 
-        .ai-title {
-            font-size: 24px;
-            font-weight: 700;
-            color: #1a202c;
-            margin-bottom: 20px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .ai-title::before {
-            content: "✨";
-            font-size: 28px;
-        }
-
-        .ai-box {
-            padding: 28px;
-            background: #ffffff;
-            border-radius: 12px;
-            font-size: 15px;
-            line-height: 1.7;
-            color: #2d3748;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-            border: 1px solid #e2e8f0;
-            min-height: 120px;
-        }
-
-        .ai-box.empty {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #718096;
-            font-style: italic;
-        }
-
-        /* Responsive */
-        @media (max-width: 768px) {
-            .readiness-wrapper {
-                padding: 20px 16px;
-            }
-
-            .page-header h1 {
-                font-size: 28px;
-            }
-
-            .score-value {
-                font-size: 48px;
-            }
-
-            .input-card {
-                padding: 20px;
-            }
-
-            .score-card {
-                padding: 32px 24px;
-            }
-        }
-    </style>
+    /* Recommendation banner */
+    .rec-banner {
+      background:linear-gradient(135deg,#f0fdf4,#dcfce7);
+      border:1.5px solid #a7f3d0; border-radius:14px;
+      padding:18px 20px; display:none; align-items:center; gap:12px;
+    }
+    .rec-banner.show { display:flex; }
+    .rec-banner-ico  { font-size:26px; flex-shrink:0; }
+    .rec-banner-text { flex:1; font-size:13px; color:#065f46; line-height:1.6; }
+    .rec-banner-text strong { font-weight:800; font-size:14px; display:block; margin-bottom:3px; }
+  </style>
 </head>
 
 <body>
+<script>if(!localStorage.getItem("token")){window.location.replace("login.html");}</script>
 
-    <div id="sidebar-container"></div>
-    <script>
-        fetch("/sidebar.html")
-            .then(r => r.text())
-            .then(html => (document.getElementById("sidebar-container").innerHTML = html));
-    </script>
+<div id="sidebar-container"></div>
+<script>fetch("/sidebar.html").then(r=>r.text()).then(h=>document.getElementById("sidebar-container").innerHTML=h);</script>
 
-    <div class="content">
+<div class="content">
 
-        <div class="readiness-wrapper">
-            
-            <div class="page-header">
-                <h1>Your Readiness Score</h1>
-                <p>Calculate your job readiness based on your academic performance and resume quality</p>
-            </div>
+  <div class="page-header">
+    <h1>⚡ Readiness Score</h1>
+    <p class="page-subtitle">Real-time placement readiness — updates as you type</p>
+  </div>
 
-            <!-- GPA Input -->
-            <div class="input-card">
-                <label for="gpaInput">Enter Your GPA (0 – 10)</label>
-                <input type="number" id="gpaInput" class="input-box" min="0" max="10" step="0.1" placeholder="e.g., 8.5">
-                <p class="helper-text">Your current Grade Point Average on a scale of 0 to 10</p>
-            </div>
+  <div class="live-tag"><div class="live-dot"></div> Live Analysis</div>
 
-            <!-- Resume Upload -->
-            <div class="input-card">
-                <label for="resumeFile">Upload Resume for Quality Check</label>
-                <input type="file" id="resumeFile" class="input-box" accept=".pdf,.doc,.docx">
-                <p class="helper-text">Supported formats: PDF, DOC, DOCX (Max 5MB)</p>
-            </div>
+  <div class="r-grid">
 
-            <!-- Score Display -->
-            <div class="score-card">
-                <div class="score-label">Your Readiness Score</div>
-                <div class="score-value" id="readinessValue">--%</div>
-                <div class="score-description">Complete the fields above to calculate your score</div>
-            </div>
+    <!-- ══ LEFT COLUMN ══ -->
+    <div class="left-col">
 
-            <button class="primary-btn" onclick="calculateReadiness()">Calculate Score</button>
-
-            <!-- AI Insights Section -->
-            <div class="ai-section">
-                <h2 class="ai-title">AI Insights</h2>
-                <div id="aiInsights" class="ai-box empty">Your personalized insights will appear here after calculating your score...</div>
-            </div>
+      <!-- GPA Input — triggers live update on every keystroke -->
+      <div class="input-card" id="gpaCard">
+        <div class="ic-label">
+          🎓 Your GPA
+          <span class="ic-badge" id="gpaBadge">0–10 scale</span>
         </div>
+        <div class="gpa-input-wrap">
+          <input class="gpa-input" type="number" id="gpaInput"
+            min="0" max="10" step="0.01" placeholder="e.g. 8.5"
+            oninput="onGpaChange()" />
+        </div>
+        <div class="gpa-level">
+          <div class="gpa-level-track"><div class="gpa-level-fill" id="gpaFill"></div></div>
+          <div class="gpa-level-lbl" id="gpaLbl" style="color:#94a3b8">—</div>
+        </div>
+        <div class="gpa-hint">Scale: 0–10 · Your CGPA from your institution</div>
+      </div>
+
+      <!-- Resume upload — triggers live update -->
+      <div class="input-card">
+        <div class="ic-label">
+          📄 Resume
+          <span class="ic-badge" id="resumeBadge" style="background:#fef3c7;color:#92400e">Optional</span>
+        </div>
+        <div class="file-zone" id="fileZone" onclick="document.getElementById('fileInputHidden').click()">
+          <div class="file-zone-icon" id="fzIcon">📁</div>
+          <div class="file-zone-text" id="fzText">Click to upload your resume</div>
+          <div class="file-zone-sub" id="fzSub">PDF, DOC, DOCX — max 5 MB · +25 pts to your score</div>
+          <div class="file-zone-name" id="fzName" style="display:none"></div>
+        </div>
+        <input type="file" id="fileInputHidden" accept=".pdf,.doc,.docx" onchange="onFileChange(this)"/>
+      </div>
+
+      <!-- Skills from resume -->
+      <div class="skills-card">
+        <div class="skills-card-title">
+          🧩 Detected Skills
+          <span class="skills-count" id="skillsCount">0 found</span>
+        </div>
+        <div class="skill-tags" id="skillTags">
+          <div class="skill-empty">Upload your resume to detect skills automatically</div>
+        </div>
+      </div>
 
     </div>
 
-    <script src="/js/readiness.js"></script>
+    <!-- ══ RIGHT COLUMN ══ -->
+    <div class="right-col">
 
+      <!-- Score ring hero -->
+      <div class="score-ring-card">
+        <div class="score-ring-inner">
+          <div class="ring-wrap">
+            <svg width="130" height="130" viewBox="0 0 130 130">
+              <circle class="ring-bg"   cx="65" cy="65" r="55"/>
+              <circle class="ring-fill" id="ringCircle" cx="65" cy="65" r="55"/>
+            </svg>
+            <div class="ring-center">
+              <div class="ring-pct" id="ringPct">0%</div>
+              <div class="ring-lbl">Score</div>
+            </div>
+          </div>
+          <div class="score-info">
+            <div class="score-grade" id="scoreGrade">Enter your GPA</div>
+            <div class="score-msg"   id="scoreMsg">Fill in your GPA on the left and your score updates instantly.</div>
+            <div class="score-mini-stats">
+              <div class="sms-item">
+                <div class="sms-val" id="smsGpa">—</div>
+                <div class="sms-lbl">GPA</div>
+              </div>
+              <div class="sms-item">
+                <div class="sms-val" id="smsSkills">0</div>
+                <div class="sms-lbl">Skills</div>
+              </div>
+              <div class="sms-item">
+                <div class="sms-val" id="smsResume">No</div>
+                <div class="sms-lbl">Resume</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Score breakdown -->
+      <div class="breakdown-card">
+        <div class="breakdown-title">📊 Score Breakdown</div>
+
+        <div class="bk-row">
+          <div class="bk-top">
+            <span class="bk-name"><span class="bk-icon">🎓</span> Academic Performance</span>
+            <div class="bk-right">
+              <span class="bk-pts" id="ptsGpa">0 / 60 pts</span>
+              <span class="bk-pct" id="bkGpa">0%</span>
+            </div>
+          </div>
+          <div class="bk-track"><div class="bk-fill" id="bfGpa" style="width:0%;background:linear-gradient(90deg,#10B981,#059669)"></div></div>
+        </div>
+
+        <div class="bk-row">
+          <div class="bk-top">
+            <span class="bk-name"><span class="bk-icon">📄</span> Resume Quality</span>
+            <div class="bk-right">
+              <span class="bk-pts" id="ptsResume">0 / 25 pts</span>
+              <span class="bk-pct" id="bkResume">0%</span>
+            </div>
+          </div>
+          <div class="bk-track"><div class="bk-fill" id="bfResume" style="width:0%;background:linear-gradient(90deg,#3b82f6,#2563eb)"></div></div>
+        </div>
+
+        <div class="bk-row">
+          <div class="bk-top">
+            <span class="bk-name"><span class="bk-icon">🧩</span> Skills Coverage</span>
+            <div class="bk-right">
+              <span class="bk-pts" id="ptsSkills">0 / 15 pts</span>
+              <span class="bk-pct" id="bkSkills">0%</span>
+            </div>
+          </div>
+          <div class="bk-track"><div class="bk-fill" id="bfSkills" style="width:0%;background:linear-gradient(90deg,#f59e0b,#d97706)"></div></div>
+        </div>
+
+      </div>
+
+      <!-- AI Insights -->
+      <div class="insights-card">
+        <div class="insights-title">
+          <div class="insight-ico">✨</div>
+          AI Insights
+        </div>
+        <div id="insightsList">
+          <div class="insight-empty">Your personalized insights appear here as you fill in your details…</div>
+        </div>
+      </div>
+
+      <!-- Recommendation banner -->
+      <div class="rec-banner" id="recBanner">
+        <div class="rec-banner-ico">🎯</div>
+        <div class="rec-banner-text">
+          <strong id="recTitle">You're ready!</strong>
+          <span id="recBody">Your profile looks strong for placement season.</span>
+        </div>
+      </div>
+
+    </div><!-- end right-col -->
+
+  </div><!-- end r-grid -->
+
+</div><!-- end content -->
+
+<script>
+  // ── State ──────────────────────────────────────────────────────
+  let currentGpa   = NaN;
+  let hasResume    = false;
+  let skillCount   = parseInt(localStorage.getItem('skills_found') ? JSON.parse(localStorage.getItem('skills_found')).length : 0) || 0;
+  let skills       = JSON.parse(localStorage.getItem('skills_found') || '[]');
+
+  // ── Load saved skills on page load ────────────────────────────
+  if (skills.length > 0) {
+    document.getElementById('skillsCount').textContent = skills.length + ' found';
+    document.getElementById('skillTags').innerHTML =
+      skills.slice(0,12).map(s =>
+        `<span class="skill-tag">${s}</span>`
+      ).join('') + (skills.length > 12 ? `<span class="skill-tag" style="background:#f1f5f9;color:#64748b">+${skills.length-12} more</span>` : '');
+    document.getElementById('smsSkills').textContent = skills.length;
+  }
+
+  // ── Ring circumference: r=55 → 2π×55 ≈ 345.4 ──────────────
+  const CIRC = 2 * Math.PI * 55;
+
+  function animRing(pct) {
+    const offset = CIRC - (pct / 100) * CIRC;
+    document.getElementById('ringCircle').style.strokeDashoffset = offset;
+  }
+
+  function animBar(fillId, pct) {
+    const el = document.getElementById(fillId);
+    if (!el) return;
+    el.style.width = '0%';
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      el.style.width = pct + '%';
+    }));
+  }
+
+  // ── Main compute function — called on every input change ──────
+  function compute() {
+    const gpa          = currentGpa;
+    const hasGpa       = !isNaN(gpa) && gpa >= 0 && gpa <= 10;
+
+    // Component scores
+    const gpaContrib   = hasGpa ? Math.round((gpa / 10) * 60) : 0;
+    const resumeContrib= hasResume ? 25 : 0;
+    const skillsContrib= Math.min(Math.round(skillCount * 1.5), 15);
+    const total        = Math.min(100, Math.max(0, gpaContrib + resumeContrib + skillsContrib));
+
+    // ── Ring ──
+    animRing(total);
+    document.getElementById('ringPct').textContent = total + '%';
+    document.getElementById('smsGpa').textContent  = hasGpa ? gpa : '—';
+    document.getElementById('smsResume').textContent = hasResume ? 'Yes ✅' : 'No';
+    document.getElementById('smsSkills').textContent = skillCount;
+
+    // ── Grade + message ──
+    let grade, msg, gradeColor = '#fff';
+    if (!hasGpa) {
+      grade = 'Enter your GPA'; msg = 'Type your GPA on the left — your score updates in real time.';
+    } else if (total >= 90) {
+      grade = 'Exceptional 🌟'; msg = 'You are in the top tier — highly competitive for premium placements.';
+    } else if (total >= 80) {
+      grade = 'Excellent 🎯'; msg = 'Strong profile! You\'re well-positioned for most placement roles.';
+    } else if (total >= 70) {
+      grade = 'Very Good 👍'; msg = 'Good readiness. A few improvements will push you to the top tier.';
+    } else if (total >= 60) {
+      grade = 'Good ✨'; msg = 'Decent foundation. Focus on skills and resume quality to improve.';
+    } else if (total >= 40) {
+      grade = 'Needs Work 💪'; msg = 'Keep building — upload your resume and grow your skill set.';
+    } else {
+      grade = 'Getting Started 🚀'; msg = 'You\'re at the beginning of your journey. Every step counts!';
+    }
+    document.getElementById('scoreGrade').textContent = grade;
+    document.getElementById('scoreMsg').textContent   = msg;
+
+    // ── Breakdown bars ──
+    animBar('bfGpa',    Math.round((gpaContrib / 60) * 100));
+    animBar('bfResume', Math.round((resumeContrib / 25) * 100));
+    animBar('bfSkills', Math.round((skillsContrib / 15) * 100));
+
+    document.getElementById('bkGpa').textContent    = Math.round((gpaContrib/60)*100)   + '%';
+    document.getElementById('bkResume').textContent = Math.round((resumeContrib/25)*100) + '%';
+    document.getElementById('bkSkills').textContent = Math.round((skillsContrib/15)*100) + '%';
+
+    document.getElementById('ptsGpa').textContent    = gpaContrib    + ' / 60 pts';
+    document.getElementById('ptsResume').textContent = resumeContrib + ' / 25 pts';
+    document.getElementById('ptsSkills').textContent = Math.round(skillsContrib) + ' / 15 pts';
+
+    // ── Insights ──
+    const tips = [];
+
+    if (!hasGpa) {
+      tips.push({ type:'tip', ico:'💡', text:'Enter your GPA above — your score and breakdown update instantly.' });
+    } else {
+      if (gpa >= 8.5) tips.push({ type:'good', ico:'✅', text:`<strong>Outstanding GPA (${gpa}/10):</strong> You score ${gpaContrib}/60 pts. This puts you ahead of most candidates.` });
+      else if (gpa >= 7.5) tips.push({ type:'good', ico:'✅', text:`<strong>Strong GPA (${gpa}/10):</strong> You score ${gpaContrib}/60 pts. Competitive for most companies.` });
+      else if (gpa >= 6.5) tips.push({ type:'warn', ico:'⚠️', text:`<strong>Average GPA (${gpa}/10):</strong> ${gpaContrib}/60 pts. Target 7.5+ for shortlisting at top companies.` });
+      else tips.push({ type:'danger', ico:'❌', text:`<strong>Low GPA (${gpa}/10):</strong> Only ${gpaContrib}/60 pts. Many companies have a 6.5+ cutoff — focus on skills to compensate.` });
+    }
+
+    if (!hasResume) {
+      tips.push({ type:'warn', ico:'📄', text:'<strong>No resume uploaded:</strong> Upload your resume to gain +25 pts and get skill detection.' });
+    } else {
+      tips.push({ type:'good', ico:'✅', text:'<strong>Resume uploaded:</strong> +25 pts added. Visit Resume Upload for a full AI analysis.' });
+    }
+
+    if (skillCount === 0) {
+      tips.push({ type:'warn', ico:'🧩', text:'<strong>No skills detected:</strong> Upload your resume on the Resume Upload page to auto-detect your skills.' });
+    } else if (skillCount < 8) {
+      tips.push({ type:'warn', ico:'🧩', text:`<strong>${skillCount} skills detected:</strong> ${Math.round(skillsContrib)}/15 pts. Aim for 10+ skills — add more to your resume.` });
+    } else {
+      tips.push({ type:'good', ico:'✅', text:`<strong>${skillCount} skills detected:</strong> ${Math.round(skillsContrib)}/15 pts. Great skills coverage!` });
+    }
+
+    // Personalised action tips
+    if (hasGpa && gpa < 7) tips.push({ type:'tip', ico:'📚', text:'Boost your score by practicing DSA daily and aiming for 7.5+ CGPA next semester.' });
+    if (!hasResume) tips.push({ type:'tip', ico:'🛠️', text:'Go to <strong>Resume Upload</strong> to analyse your resume and auto-detect your skills.' });
+    if (skillCount < 10) tips.push({ type:'tip', ico:'🎯', text:'Complete courses on Coursera or Udemy to add high-demand skills like AWS, Docker, or TypeScript.' });
+    tips.push({ type:'tip', ico:'🎤', text:'Start mock interview practice — even 20 minutes/day improves confidence significantly.' });
+
+    // Render insights
+    document.getElementById('insightsList').innerHTML = tips.slice(0,5).map(t =>
+      `<div class="insight-item ${t.type}"><span class="insight-ico-sm">${t.ico}</span><span>${t.text}</span></div>`
+    ).join('');
+
+    // ── Recommendation banner ──
+    const banner = document.getElementById('recBanner');
+    if (hasGpa && total >= 70) {
+      banner.classList.add('show');
+      document.getElementById('recTitle').textContent = total >= 85
+        ? '🔥 You\'re highly placement-ready!'
+        : '👍 You\'re on the right track!';
+      document.getElementById('recBody').textContent = total >= 85
+        ? `Score: ${total}% — Start applying to your target companies. Your profile is competitive.`
+        : `Score: ${total}% — Focus on closing skill gaps to cross 85% and unlock premium roles.`;
+    } else {
+      banner.classList.remove('show');
+    }
+
+    // Save to localStorage
+    if (hasGpa) localStorage.setItem('readiness_score', total);
+  }
+
+  // ── GPA input handler ─────────────────────────────────────────
+  function onGpaChange() {
+    const val = parseFloat(document.getElementById('gpaInput').value);
+    currentGpa = val;
+
+    const card = document.getElementById('gpaCard');
+    const fill = document.getElementById('gpaFill');
+    const lbl  = document.getElementById('gpaLbl');
+    const badge= document.getElementById('gpaBadge');
+
+    if (isNaN(val) || val < 0 || val > 10) {
+      fill.style.width      = '0%';
+      fill.style.background = '#e2e8f0';
+      lbl.textContent       = '—';
+      lbl.style.color       = '#94a3b8';
+      card.classList.remove('active');
+      compute();
+      return;
+    }
+
+    card.classList.add('active');
+
+    const pct = (val / 10) * 100;
+    let color, level, badgeText;
+
+    if (val >= 9)        { color='#10B981'; level='Outstanding'; badgeText='Outstanding ⭐'; }
+    else if (val >= 8)   { color='#22c55e'; level='Excellent';   badgeText='Excellent ✅'; }
+    else if (val >= 7.5) { color='#84cc16'; level='Good';        badgeText='Good 👍'; }
+    else if (val >= 6.5) { color='#f59e0b'; level='Average';     badgeText='Average ⚠️'; }
+    else                 { color='#ef4444'; level='Low';          badgeText='Low ❌'; }
+
+    fill.style.background = color;
+    fill.style.width      = pct + '%';
+    lbl.textContent       = level;
+    lbl.style.color       = color;
+    badge.textContent     = badgeText;
+    badge.style.background= color + '22';
+    badge.style.color     = color;
+
+    compute();
+  }
+
+  // ── File input handler ────────────────────────────────────────
+  function onFileChange(input) {
+    const file = input.files[0];
+    if (!file) { hasResume = false; compute(); return; }
+
+    hasResume = true;
+    const zone  = document.getElementById('fileZone');
+    const badge = document.getElementById('resumeBadge');
+    zone.classList.add('has-file');
+    document.getElementById('fzIcon').textContent = '📎';
+    document.getElementById('fzText').textContent = 'Resume uploaded';
+    document.getElementById('fzSub').textContent  = (file.size/1024).toFixed(1) + ' KB · +25 pts added';
+    document.getElementById('fzName').textContent = file.name;
+    document.getElementById('fzName').style.display = 'block';
+    badge.textContent = 'Uploaded ✅';
+    badge.style.background = '#d1fae5';
+    badge.style.color      = '#065f46';
+
+    compute();
+  }
+
+  // ── Initial compute with saved data ──────────────────────────
+  compute();
+</script>
+
+<script src="/js/readiness.js"></script>
 </body>
 </html>

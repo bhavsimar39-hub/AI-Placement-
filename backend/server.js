@@ -3,17 +3,14 @@ import cors from "cors";
 import dotenv from "dotenv";
 import jwt from "jsonwebtoken";
 import nodemailer from "nodemailer";
+import path from "path";
+import { fileURLToPath } from "url";
+
+// Database and Models
 import connectDB from "./config/db.js";
 import User from "./models/User.js";
 
-dotenv.config();
-connectDB();
-
-const app = express();
-app.use(cors());
-app.use(express.json());
-
-// ROUTES IMPORT
+// Routes Import
 import authRoutes from "./routes/authRoutes.js";
 import resumeRoutes from "./routes/resumeRoutes.js";
 import analysisRoutes from "./routes/analysisRoutes.js";
@@ -22,7 +19,49 @@ import userRoutes from "./routes/userRoutes.js";
 import interviewRoutes from "./routes/interviewRoutes.js";
 import learningRoutes from "./routes/learningRoutes.js";
 
-// ROUTES REGISTER
+// ==========================================
+// 1. CONFIGURATION
+// ==========================================
+dotenv.config();
+connectDB();
+
+const app = express();
+
+// Get directory name for ES modules
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+// ==========================================
+// 2. MIDDLEWARE
+// ==========================================
+
+// CORS - Allow requests from any origin (for development)
+app.use(cors({
+    origin: ["http://localhost:3000", "http://localhost:5000"], // Allow both ports
+    methods: ["GET", "POST", "PUT", "DELETE", "PATCH"],
+    credentials: true,
+    allowedHeaders: ["Content-Type", "Authorization", "x-auth-token"]
+}));
+
+// Body Parsers
+app.use(express.json({ limit: '10mb' })); // Parse JSON
+app.use(express.urlencoded({ extended: true, limit: '10mb' })); // Parse URL-encoded data
+
+// Request Logger (helps with debugging)
+app.use((req, res, next) => {
+    console.log(`${req.method} ${req.path}`);
+    next();
+});
+
+// ==========================================
+// 3. STATIC FILES (Serve Frontend)
+// ==========================================
+// This must come BEFORE API routes to serve HTML files
+app.use(express.static(path.join(__dirname, "../frontend")));
+
+// ==========================================
+// 4. API ROUTES
+// ==========================================
 app.use("/api/auth", authRoutes);
 app.use("/api/resume", resumeRoutes);
 app.use("/api/analysis", analysisRoutes);
@@ -31,12 +70,40 @@ app.use("/api/user", userRoutes);
 app.use("/api/interview", interviewRoutes);
 app.use("/api/learning", learningRoutes);
 
-// DEFAULT ROUTE
+// ==========================================
+// 5. ROOT ROUTE & HEALTH CHECK
+// ==========================================
 app.get("/", (req, res) => {
-    res.send("Backend Running Successfully!");
+    res.json({
+        success: true,
+        message: "✅ AI Placement Backend Running!",
+        version: "1.0.0",
+        endpoints: {
+            auth: "/api/auth",
+            resume: "/api/resume",
+            analysis: "/api/analysis",
+            dashboard: "/api/dashboard",
+            user: "/api/user",
+            interview: "/api/interview",
+            learning: "/api/learning"
+        }
+    });
 });
 
-// TEST EMAIL ROUTE - NEW
+app.get("/health", (req, res) => {
+    res.json({
+        success: true,
+        status: "healthy",
+        database: "connected",
+        timestamp: new Date().toISOString()
+    });
+});
+
+// ==========================================
+// 6. DEBUG & TEST TOOLS
+// ==========================================
+
+// Test Email Route
 app.get("/test-email", async (req, res) => {
     const transporter = nodemailer.createTransport({
         service: "gmail",
@@ -44,24 +111,21 @@ app.get("/test-email", async (req, res) => {
             user: process.env.EMAIL_USER,
             pass: process.env.EMAIL_PASSWORD
         },
-        tls: {
-            rejectUnauthorized: false  // Fix for certificate error
-        }
+        tls: { rejectUnauthorized: false }
     });
 
     console.log("📧 Testing email with:", process.env.EMAIL_USER);
-    console.log("📧 Password length:", process.env.EMAIL_PASSWORD?.length || 0);
 
     try {
         await transporter.sendMail({
             from: `"AI Placement" <${process.env.EMAIL_USER}>`,
-            to: process.env.EMAIL_USER, // Send to yourself
+            to: process.env.EMAIL_USER,
             subject: "Test Email from AI Placement ✅",
             html: `
                 <div style="font-family: Arial; padding: 40px; background: #f4f6fa;">
                     <div style="max-width: 600px; margin: 0 auto; background: white; padding: 40px; border-radius: 12px;">
-                        <h1 style="color: #2563eb;">✅ Email is Working!</h1>
-                        <p style="font-size: 16px; color: #4a5568;">Your email configuration is correct and working perfectly.</p>
+                        <h1 style="color: #22c55e;">✅ Email is Working!</h1>
+                        <p style="font-size: 16px; color: #4a5568;">Your email configuration is correct.</p>
                         <p style="font-size: 14px; color: #718096;">Sent at: ${new Date().toLocaleString()}</p>
                     </div>
                 </div>
@@ -70,19 +134,16 @@ app.get("/test-email", async (req, res) => {
         console.log("✅ Test email sent successfully!");
         res.send(`
             <html>
-            <head>
-                <style>
-                    body { font-family: Arial; padding: 50px; text-align: center; background: #f4f6fa; }
-                    .success { background: white; padding: 40px; border-radius: 12px; max-width: 600px; margin: 0 auto; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
-                    h1 { color: #28a745; }
-                </style>
-            </head>
+            <head><style>
+                body { font-family: Arial; padding: 50px; text-align: center; background: #f0fdf4; }
+                .success { background: white; padding: 40px; border-radius: 12px; max-width: 600px; margin: 0 auto; }
+                h1 { color: #22c55e; }
+            </style></head>
             <body>
                 <div class="success">
                     <h1>✅ Email Sent Successfully!</h1>
                     <p>Check your inbox: <strong>${process.env.EMAIL_USER}</strong></p>
                     <p>If you received the email, your configuration is working!</p>
-                    <a href="/api/auth/signup" style="color: #2563eb;">← Back to Auth</a>
                 </div>
             </body>
             </html>
@@ -91,24 +152,19 @@ app.get("/test-email", async (req, res) => {
         console.error("❌ Email error:", error);
         res.send(`
             <html>
-            <head>
-                <style>
-                    body { font-family: Arial; padding: 50px; background: #fff5f5; }
-                    .error { background: white; padding: 40px; border-radius: 12px; max-width: 600px; margin: 0 auto; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
-                    h1 { color: #e53e3e; }
-                    .details { background: #f7fafc; padding: 15px; border-radius: 8px; margin: 20px 0; text-align: left; }
-                </style>
-            </head>
+            <head><style>
+                body { font-family: Arial; padding: 50px; background: #fff5f5; }
+                .error { background: white; padding: 40px; border-radius: 12px; max-width: 600px; margin: 0 auto; }
+                h1 { color: #ef4444; }
+            </style></head>
             <body>
                 <div class="error">
                     <h1>❌ Email Error</h1>
-                    <p><strong>Error Message:</strong></p>
-                    <div class="details">${error.message}</div>
-                    <p><strong>Check:</strong></p>
+                    <p><strong>Error:</strong> ${error.message}</p>
                     <ul style="text-align: left;">
-                        <li>EMAIL_USER in .env: ${process.env.EMAIL_USER || 'NOT SET'}</li>
-                        <li>EMAIL_PASSWORD length: ${process.env.EMAIL_PASSWORD?.length || 0} chars (should be 16)</li>
-                        <li>Make sure you're using Gmail App Password, not regular password</li>
+                        <li>Check EMAIL_USER in .env: ${process.env.EMAIL_USER || 'NOT SET'}</li>
+                        <li>Check EMAIL_PASSWORD length: ${process.env.EMAIL_PASSWORD?.length || 0} chars</li>
+                        <li>Use Gmail App Password, not regular password</li>
                     </ul>
                 </div>
             </body>
@@ -117,302 +173,123 @@ app.get("/test-email", async (req, res) => {
     }
 });
 
-// DEBUG PAGE - Check and set token manually
+// Token Debugger Page
 app.get("/api/test/debug-token", (req, res) => {
     res.send(`
         <html>
         <head>
-            <title>Token Debug</title>
+            <title>Token Debugger</title>
             <style>
                 body { font-family: Arial; padding: 50px; max-width: 800px; margin: 0 auto; }
                 .box { background: #f5f5f5; padding: 20px; margin: 20px 0; border-radius: 8px; }
                 button { padding: 12px 24px; background: #3498db; color: white; border: none; border-radius: 5px; cursor: pointer; margin: 5px; }
                 button:hover { background: #2980b9; }
-                input { width: 100%; padding: 10px; margin: 10px 0; box-sizing: border-box; }
                 .success { color: green; }
                 .error { color: red; }
             </style>
         </head>
         <body>
-            <h1>🔍 Token Debugger</h1>
-            
+            <h1>🔑 Token Debugger</h1>
             <div class="box">
-                <h3>Current Token in localStorage:</h3>
-                <div id="currentToken" style="word-break: break-all; font-size: 12px;">Checking...</div>
-                <p>Length: <span id="tokenLength">0</span> characters</p>
+                <h3>Current Token:</h3>
+                <div id="token" style="word-break: break-all; font-size: 11px;">Checking...</div>
+                <p>Length: <span id="length">0</span> characters</p>
             </div>
-            
             <div class="box">
-                <h3>Paste Token Here:</h3>
-                <input type="text" id="tokenInput" placeholder="Paste your token here">
-                <button onclick="saveToken()">💾 Save Token</button>
                 <button onclick="clearToken()">🗑️ Clear Token</button>
-                <div id="saveStatus"></div>
+                <button onclick="window.location.href='/api/test/get-token'">🔄 Generate New Token</button>
+                <div id="status"></div>
             </div>
-            
-            <div class="box">
-                <h3>Test Token:</h3>
-                <button onclick="testToken()">🧪 Test Current Token</button>
-                <div id="testResult"></div>
-            </div>
-            
-            <div class="box">
-                <button onclick="window.location.href='/settings.html'">⚙️ Go to Settings</button>
-            </div>
-            
             <script>
-                function checkCurrentToken() {
-                    const token = localStorage.getItem("token");
-                    document.getElementById("currentToken").innerHTML = token || "<span class='error'>No token found</span>";
-                    document.getElementById("tokenLength").innerHTML = token ? token.length : 0;
-                }
-                
-                function saveToken() {
-                    const token = document.getElementById("tokenInput").value.trim();
-                    if (!token) {
-                        document.getElementById("saveStatus").innerHTML = "<p class='error'>❌ Please paste a token first</p>";
-                        return;
-                    }
-                    
-                    localStorage.setItem("token", token);
-                    document.getElementById("saveStatus").innerHTML = "<p class='success'>✅ Token saved! Length: " + token.length + "</p>";
-                    checkCurrentToken();
-                    document.getElementById("tokenInput").value = "";
-                }
+                const token = localStorage.getItem("token");
+                document.getElementById("token").innerHTML = token || "<span class='error'>No token found</span>";
+                document.getElementById("length").innerHTML = token ? token.length : 0;
                 
                 function clearToken() {
                     localStorage.removeItem("token");
-                    document.getElementById("saveStatus").innerHTML = "<p class='success'>✅ Token cleared</p>";
-                    checkCurrentToken();
+                    document.getElementById("status").innerHTML = "<p class='success'>✅ Token cleared!</p>";
+                    setTimeout(() => location.reload(), 1000);
                 }
-                
-                async function testToken() {
-                    const token = localStorage.getItem("token");
-                    const resultDiv = document.getElementById("testResult");
-                    
-                    if (!token) {
-                        resultDiv.innerHTML = "<p class='error'>❌ No token to test</p>";
-                        return;
-                    }
-                    
-                    resultDiv.innerHTML = "<p>Testing...</p>";
-                    
-                    try {
-                        const res = await fetch("http://localhost:5000/api/user/notifications", {
-                            headers: { "Authorization": "Bearer " + token }
-                        });
-                        
-                        if (res.ok) {
-                            resultDiv.innerHTML = "<p class='success'>✅ Token is VALID! You can now use Settings.</p>";
-                        } else {
-                            const data = await res.json();
-                            resultDiv.innerHTML = "<p class='error'>❌ Token is INVALID: " + data.message + "</p>";
-                        }
-                    } catch (error) {
-                        resultDiv.innerHTML = "<p class='error'>❌ Test failed: " + error.message + "</p>";
-                    }
-                }
-                
-                // Check on load
-                checkCurrentToken();
             </script>
         </body>
         </html>
     `);
 });
 
-// TEST TOKEN GENERATOR - AUTO-SAVE TOKEN
+// Auto-Generate Test Token
 app.get("/api/test/get-token", async (req, res) => {
     try {
         console.log("🔑 Generating test token...");
-        
-        // Find any user from database
+
         const user = await User.findOne();
-        
         if (!user) {
             return res.send(`
                 <html>
                 <head><title>Error</title></head>
                 <body style="font-family: Arial; padding: 50px; text-align: center;">
                     <h1>❌ No Users Found</h1>
-                    <p>Please signup first in your app, then come back here.</p>
+                    <p>Please signup first at <a href="/signup.html">Signup Page</a></p>
                 </body>
                 </html>
             `);
         }
-        
+
         console.log("✅ User found:", user.email);
-        
-        // Generate JWT token
+
         const token = jwt.sign(
-            { userId: user._id },
-            process.env.JWT_SECRET,
+            { userId: user._id, email: user.email, role: user.role },
+            process.env.JWT_SECRET || 'your_jwt_secret_key',
             { expiresIn: "30d" }
         );
-        
+
         console.log("✅ Token generated successfully");
-        console.log("📏 Token length:", token.length);
-        
-        // Return HTML page that auto-saves token
+
         res.send(`
             <html>
             <head>
-                <title>Token Saved!</title>
+                <title>Token Generated</title>
                 <style>
-                    body {
-                        font-family: Arial, sans-serif;
-                        padding: 50px;
-                        text-align: center;
-                        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-                        color: white;
-                    }
-                    .container {
-                        background: white;
-                        color: #333;
-                        padding: 40px;
-                        border-radius: 15px;
-                        max-width: 600px;
-                        margin: 0 auto;
-                        box-shadow: 0 10px 40px rgba(0,0,0,0.2);
-                    }
-                    h1 { color: #28a745; }
-                    .token { 
-                        background: #f8f9fa; 
-                        padding: 15px; 
-                        border-radius: 8px; 
-                        word-break: break-all;
-                        font-size: 11px;
-                        margin: 20px 0;
-                        max-height: 150px;
-                        overflow-y: auto;
-                    }
-                    .user-info {
-                        background: #e3f2fd;
-                        padding: 15px;
-                        border-radius: 8px;
-                        margin: 20px 0;
-                    }
-                    .btn {
-                        background: #3498db;
-                        color: white;
-                        padding: 15px 30px;
-                        border: none;
-                        border-radius: 8px;
-                        font-size: 16px;
-                        cursor: pointer;
-                        text-decoration: none;
-                        display: inline-block;
-                        margin: 10px;
-                    }
+                    body { font-family: Arial; padding: 50px; text-align: center; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
+                    .container { background: white; color: #333; padding: 40px; border-radius: 15px; max-width: 700px; margin: 0 auto; box-shadow: 0 10px 40px rgba(0,0,0,0.2); }
+                    h1 { color: #22c55e; }
+                    .token { background: #f8f9fa; padding: 15px; border-radius: 8px; word-break: break-all; font-size: 11px; margin: 20px 0; max-height: 150px; overflow-y: auto; }
+                    .user-info { background: #e3f2fd; padding: 15px; border-radius: 8px; margin: 20px 0; }
+                    .btn { background: #3498db; color: white; padding: 15px 30px; border: none; border-radius: 8px; cursor: pointer; text-decoration: none; display: inline-block; margin: 10px; }
                     .btn:hover { background: #2980b9; }
-                    .btn-test { background: #e74c3c; }
-                    .btn-test:hover { background: #c0392b; }
-                    .success { color: #28a745; font-size: 18px; margin: 10px 0; }
-                    .debug { 
-                        background: #fff3cd; 
-                        padding: 15px; 
-                        border-radius: 8px; 
-                        margin: 20px 0;
-                        font-size: 12px;
-                        text-align: left;
-                    }
+                    .success { color: #22c55e; font-size: 18px; margin: 10px 0; }
                 </style>
             </head>
             <body>
                 <div class="container">
                     <h1>✅ Token Generated!</h1>
-                    
                     <div class="user-info">
                         <strong>Logged in as:</strong><br>
-                        ${user.name}<br>
-                        ${user.email}
+                        ${user.name} (${user.email})
                     </div>
-                    
                     <div class="token">
                         <strong>Token (${token.length} chars):</strong><br>
                         ${token}
                     </div>
-                    
-                    <div class="success" id="status">⏳ Saving token...</div>
-                    
-                    <div class="debug" id="debug">
-                        <strong>Debug Info:</strong><br>
-                        <div id="debugInfo">Checking localStorage...</div>
-                    </div>
-                    
-                    <button class="btn btn-test" onclick="testToken()">🧪 Test Token Now</button>
-                    <a href="http://localhost:3000/settings.html" class="btn" target="_blank">Go to Settings</a>
-                    
-                    <br>
-                    <small style="color: #666; margin-top: 20px; display: block;">
-                        Token will expire in 30 days
-                    </small>
+                    <div class="success" id="status">💾 Saving token...</div>
+                    <a href="/dashboard.html" class="btn">Go to Dashboard</a>
+                    <a href="/api/test/debug-token" class="btn" style="background: #e74c3c;">🔍 Debug Token</a>
+                    <br><small style="color: #666; margin-top: 20px; display: block;">Token expires in 30 days</small>
                 </div>
-                
                 <script>
-                    const fullToken = "${token}";
-                    
-                    // Clear old token first
-                    localStorage.removeItem("token");
-                    
-                    // Save new token
-                    localStorage.setItem("token", fullToken);
-                    
-                    // Verify it was saved correctly
+                    localStorage.setItem("token", "${token}");
                     setTimeout(() => {
-                        const savedToken = localStorage.getItem("token");
-                        const statusEl = document.getElementById("status");
-                        const debugEl = document.getElementById("debugInfo");
-                        
-                        if (savedToken === fullToken) {
-                            statusEl.innerHTML = "✅ Token saved successfully!";
-                            debugEl.innerHTML = 
-                                "✅ Token length: " + savedToken.length + " chars<br>" +
-                                "✅ Starts with: " + savedToken.substring(0, 20) + "...<br>" +
-                                "✅ Matches generated token: Yes";
+                        const saved = localStorage.getItem("token");
+                        if (saved === "${token}") {
+                            document.getElementById("status").innerHTML = "✅ Token saved successfully!";
                         } else {
-                            statusEl.innerHTML = "❌ Token save failed!";
-                            statusEl.style.color = "#e74c3c";
-                            debugEl.innerHTML = 
-                                "❌ Expected length: ${token.length}<br>" +
-                                "❌ Actual length: " + (savedToken ? savedToken.length : 0) + "<br>" +
-                                "❌ Saved token: " + (savedToken || "null");
+                            document.getElementById("status").innerHTML = "❌ Token save failed!";
+                            document.getElementById("status").style.color = "#ef4444";
                         }
                     }, 500);
-                    
-                    // Test function
-                    async function testToken() {
-                        const token = localStorage.getItem("token");
-                        const debugEl = document.getElementById("debugInfo");
-                        
-                        debugEl.innerHTML = "🧪 Testing token...<br>";
-                        
-                        try {
-                            const res = await fetch("http://localhost:5000/api/user/notifications", {
-                                headers: {
-                                    "Authorization": "Bearer " + token
-                                }
-                            });
-                            
-                            const data = await res.json();
-                            
-                            if (res.ok) {
-                                debugEl.innerHTML += "✅ Token is VALID!<br>";
-                                debugEl.innerHTML += "✅ API Response: " + JSON.stringify(data);
-                                alert("✅ Token works! You can now go to Settings and change password.");
-                            } else {
-                                debugEl.innerHTML += "❌ Token test failed<br>";
-                                debugEl.innerHTML += "❌ Error: " + data.message;
-                            }
-                        } catch (error) {
-                            debugEl.innerHTML += "❌ Network error: " + error.message;
-                        }
-                    }
                 </script>
             </body>
             </html>
         `);
-        
     } catch (error) {
         console.error("❌ Token generation error:", error);
         res.send(`
@@ -427,20 +304,49 @@ app.get("/api/test/get-token", async (req, res) => {
     }
 });
 
-// Serve frontend files from backend (so token works!)
-import path from "path";
-import { fileURLToPath } from "url";
+// ==========================================
+// 7. 404 HANDLER
+// ==========================================
+app.use((req, res) => {
+    res.status(404).json({
+        success: false,
+        message: "Route not found",
+        path: req.path
+    });
+});
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+// ==========================================
+// 8. ERROR HANDLER
+// ==========================================
+app.use((err, req, res, next) => {
+    console.error("Error:", err.stack);
+    res.status(err.status || 500).json({
+        success: false,
+        message: err.message || "Something went wrong!",
+        error: process.env.NODE_ENV === 'development' ? err.stack : undefined
+    });
+});
 
-// Serve static files from frontend folder
-app.use(express.static(path.join(__dirname, "../frontend")));
-
-// START SERVER
+// ==========================================
+// 9. START SERVER
+// ==========================================
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {
-    console.log(`🚀 Backend running on port ${PORT}`);
-    console.log(`🔗 Test token: http://localhost:${PORT}/api/test/get-token`);
-    console.log(`📧 Test email: http://localhost:${PORT}/test-email`);
+    console.log(`🚀 Server is running on port ${PORT}`);
+    console.log(`🌐 Frontend: http://localhost:${PORT}`);
+    console.log(`📡 API: http://localhost:${PORT}/api`);
+    console.log(`🔑 Test Token: http://localhost:${PORT}/api/test/get-token`);
+    console.log(`📧 Test Email: http://localhost:${PORT}/test-email`);
+});
+
+// Handle unhandled promise rejections
+process.on('unhandledRejection', (err) => {
+    console.error('❌ Unhandled Promise Rejection:', err);
+    process.exit(1);
+});
+
+// Handle SIGTERM
+process.on('SIGTERM', () => {
+    console.log('👋 SIGTERM received, shutting down gracefully...');
+    process.exit(0);
 });

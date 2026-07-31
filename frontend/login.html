@@ -1,305 +1,990 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - AI Placement</title>
 
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login — AI Placement</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap"
+        rel="stylesheet" />
     <style>
-        * {
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
             margin: 0;
             padding: 0;
-            box-sizing: border-box;
         }
 
         body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-            background: #f4f6fa;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: linear-gradient(135deg, #ecfdf5 0%, #f0fdf9 50%, #eff6ff 100%);
             min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ══════════════════════════════════════════
+           OVERLAY  — fixed on top, hides when done
+        ══════════════════════════════════════════ */
+        #overlay {
+            position: fixed;
+            /* sits ON TOP of mainPage */
+            inset: 0;
+            z-index: 999;
+            background: linear-gradient(135deg, #ecfdf5 0%, #f0fdf9 50%, #eff6ff 100%);
             display: flex;
             align-items: center;
             justify-content: center;
             padding: 20px;
         }
 
-        .login-container {
+        .ov-card {
+            background: #fff;
+            border-radius: 24px;
+            padding: 50px 42px;
             width: 100%;
-            max-width: 440px;
-        }
-
-        .logo-section {
+            max-width: 480px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.12);
+            border: 1px solid #e2e8f0;
             text-align: center;
-            margin-bottom: 32px;
-        }
-
-        .logo-section h1 {
-            font-size: 32px;
-            font-weight: 700;
-            color: #1a202c;
-            margin-bottom: 8px;
-            letter-spacing: -0.5px;
-        }
-
-        .logo-section p {
-            color: #718096;
-            font-size: 15px;
-        }
-
-        .login-box {
-            background: white;
-            padding: 48px 40px;
-            border-radius: 16px;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
-        }
-
-        .login-header {
-            margin-bottom: 32px;
-        }
-
-        .login-header h2 {
-            font-size: 28px;
-            font-weight: 700;
-            color: #1a202c;
-            margin-bottom: 8px;
-        }
-
-        .login-header p {
-            color: #718096;
-            font-size: 15px;
-        }
-
-        .input-group {
-            margin-bottom: 20px;
-        }
-
-        .input-group label {
-            display: block;
-            font-size: 14px;
-            font-weight: 600;
-            color: #2d3748;
-            margin-bottom: 8px;
-        }
-
-        .input-wrapper {
             position: relative;
+            overflow: hidden;
+            animation: cardIn 0.45s cubic-bezier(0.34, 1.4, 0.64, 1) both;
         }
 
-        .login-box input {
-            width: 100%;
-            padding: 14px 16px;
-            border-radius: 10px;
-            border: 2px solid #e2e8f0;
-            background: #ffffff;
-            font-size: 15px;
-            color: #2d3748;
-            transition: all 0.3s ease;
+        @keyframes cardIn {
+            from {
+                opacity: 0;
+                transform: translateY(22px) scale(0.95);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* shimmer top bar */
+        .ov-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, #10B981, #059669, #34d399, #059669, #10B981);
+            background-size: 300% 100%;
+            animation: sh 3s linear infinite;
+        }
+
+        @keyframes sh {
+            to {
+                background-position: 300% 0;
+            }
+        }
+
+        .ov-logo {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, #10B981, #059669);
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            margin: 0 auto 18px;
+            box-shadow: 0 8px 24px rgba(16, 185, 129, 0.32);
+            animation: fl 3s ease-in-out infinite;
+        }
+
+        @keyframes fl {
+
+            0%,
+            100% {
+                transform: translateY(0)
+            }
+
+            50% {
+                transform: translateY(-7px)
+            }
+        }
+
+        .ov-brand {
+            font-size: 12px;
+            font-weight: 700;
+            color: #10B981;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            margin-bottom: 9px;
+        }
+
+        .ov-title {
+            font-size: 28px;
+            font-weight: 900;
+            color: #0f172a;
+            letter-spacing: -0.5px;
+            margin-bottom: 10px;
+        }
+
+        .ov-sub {
+            font-size: 14.5px;
+            color: #64748b;
+            line-height: 1.65;
+            margin-bottom: 34px;
+        }
+
+        /* Two big buttons */
+        .ov-choices {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin-bottom: 28px;
+        }
+
+        .ov-choice {
+            padding: 22px 12px;
+            border-radius: 14px;
+            border: 2px solid transparent;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .ov-choice:focus {
             outline: none;
         }
 
-        .login-box input:focus {
-            border-color: #2563eb;
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        .ov-choice:active {
+            transform: scale(0.97) !important;
         }
 
-        .login-box input::placeholder {
-            color: #a0aec0;
+        /* Sign In — green primary */
+        .ov-signin {
+            background: linear-gradient(135deg, #10B981, #059669);
+            color: #fff;
+            box-shadow: 0 5px 18px rgba(16, 185, 129, 0.38);
         }
 
-        #loginBtn {
-            margin-top: 18px;
-            width: 100%;
-            padding: 14px;
-            background: #2563eb;
-            color: white;
-            font-size: 16px;
-            font-weight: 600;
-            border: none;
-            border-radius: 10px;
-            cursor: pointer;
-            transition: all 0.3s ease;
+        .ov-signin:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 9px 26px rgba(16, 185, 129, 0.48);
         }
 
-        #loginBtn:hover {
-            background: #1d4ed8;
-            transform: translateY(-1px);
-            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        /* Create Account — white secondary */
+        .ov-create {
+            background: #fff;
+            color: #0f172a;
+            border-color: #d1fae5;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
         }
 
-        #loginBtn:active {
-            transform: translateY(0);
+        .ov-create:hover {
+            background: #f0fdf4;
+            border-color: #10B981;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(16, 185, 129, 0.14);
         }
 
-        #loginBtn:disabled {
-            background: #cbd5e0;
-            cursor: not-allowed;
-            transform: none;
+        .ch-ico {
+            width: 46px;
+            height: 46px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
         }
 
-        .forgot-password {
-            text-align: right;
-            margin-top: 12px;
+        .ov-signin .ch-ico {
+            background: rgba(255, 255, 255, 0.22);
         }
 
-        .forgot-password a {
-            color: #2563eb;
-            font-size: 14px;
-            text-decoration: none;
+        .ov-create .ch-ico {
+            background: linear-gradient(135deg, #d1fae5, #a7f3d0);
+        }
+
+        .ch-lbl {
+            font-size: 15px;
+            font-weight: 800;
+        }
+
+        .ch-hint {
+            font-size: 12px;
             font-weight: 500;
         }
 
-        .forgot-password a:hover {
+        .ov-signin .ch-hint {
+            color: rgba(255, 255, 255, 0.82);
+        }
+
+        .ov-create .ch-hint {
+            color: #64748b;
+        }
+
+        /* Feature pills */
+        .ov-pills {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            padding-top: 18px;
+            border-top: 1px solid #f1f5f9;
+        }
+
+        .ov-pill {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #64748b;
+            padding: 5px 10px;
+            background: #f8fafc;
+            border-radius: 99px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .ov-dot {
+            width: 6px;
+            height: 6px;
+            background: #10B981;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+
+        /* ══════════════════════════════════════════
+           MAIN LOGIN PAGE  — always in DOM, behind overlay
+        ══════════════════════════════════════════ */
+        #mainPage {
+            display: flex;
+            /* ALWAYS rendered */
+            width: 100%;
+            min-height: 100vh;
+        }
+
+        /* Left green panel */
+        .lp {
+            width: 45%;
+            background: linear-gradient(160deg, #10B981 0%, #059669 60%, #047857 100%);
+            padding: 60px 50px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+        }
+
+        @media (max-width:900px) {
+            .lp {
+                display: none;
+            }
+        }
+
+        .lp::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: url("data:image/svg+xml,%3Csvg width='52' height='52' viewBox='0 0 52 52' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none'%3E%3Ccircle cx='26' cy='26' r='18' fill='%23ffffff' fill-opacity='0.05'/%3E%3C/g%3E%3C/svg%3E") repeat;
+            pointer-events: none;
+        }
+
+        .lp-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 20px;
+            font-weight: 800;
+            color: #fff;
+            position: relative;
+        }
+
+        .lp-logo-box {
+            width: 42px;
+            height: 42px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 19px;
+            border: 1px solid rgba(255, 255, 255, 0.28);
+        }
+
+        .lp-body {
+            position: relative;
+        }
+
+        .lp-body h2 {
+            font-size: 38px;
+            font-weight: 900;
+            color: #fff;
+            line-height: 1.2;
+            letter-spacing: -1px;
+            margin-bottom: 16px;
+        }
+
+        .lp-body p {
+            font-size: 16px;
+            color: rgba(255, 255, 255, 0.8);
+            line-height: 1.7;
+            max-width: 340px;
+        }
+
+        .lp-feats {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 32px;
+        }
+
+        .lp-feat {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            color: rgba(255, 255, 255, 0.92);
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        .lp-chk {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.18);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            flex-shrink: 0;
+        }
+
+        .lp-foot {
+            position: relative;
+            color: rgba(255, 255, 255, 0.42);
+            font-size: 13px;
+        }
+
+        /* Right white panel */
+        .rp {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 24px;
+            overflow-y: auto;
+        }
+
+        .fw {
+            width: 100%;
+            max-width: 420px;
+        }
+
+        .fb {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 17px;
+            font-weight: 800;
+            color: #0f172a;
+            margin-bottom: 36px;
+        }
+
+        .fb-ico {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, #10B981, #059669);
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 17px;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.32);
+        }
+
+        .fh {
+            font-size: 27px;
+            font-weight: 900;
+            color: #0f172a;
+            letter-spacing: -0.5px;
+            margin-bottom: 5px;
+        }
+
+        .fs {
+            font-size: 14px;
+            color: #64748b;
+            margin-bottom: 26px;
+        }
+
+        .field {
+            margin-bottom: 16px;
+        }
+
+        .field label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 6px;
+        }
+
+        .field input {
+            width: 100%;
+            padding: 13px 15px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 14.5px;
+            color: #1e293b;
+            background: #fff;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 11px;
+            outline: none;
+            transition: border-color 0.18s, box-shadow 0.18s;
+        }
+
+        .field input:hover {
+            border-color: #6ee7b7;
+        }
+
+        .field input:focus {
+            border-color: #10B981;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.12);
+        }
+
+        .field input.err {
+            border-color: #ef4444 !important;
+            box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.11) !important;
+        }
+
+        .field input::placeholder {
+            color: #94a3b8;
+        }
+
+        .ferr {
+            display: block;
+            color: #ef4444;
+            font-size: 11.5px;
+            font-weight: 600;
+            margin-top: 4px;
+            min-height: 15px;
+        }
+
+        .frow {
+            display: flex;
+            justify-content: flex-end;
+            margin: 4px 0 18px;
+        }
+
+        .flnk {
+            font-size: 13px;
+            color: #10B981;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .flnk:hover {
             text-decoration: underline;
         }
 
-        .divider {
-            display: flex;
+        .alert {
+            padding: 11px 14px;
+            border-radius: 9px;
+            margin-bottom: 14px;
+            background: #fef2f2;
+            border: 1.5px solid #fecaca;
+            border-left: 4px solid #ef4444;
+            color: #dc2626;
+            font-size: 13.5px;
+            font-weight: 600;
+            display: none;
             align-items: center;
-            margin: 28px 0;
-            color: #a0aec0;
-            font-size: 14px;
+            gap: 8px;
         }
 
-        .divider::before,
-        .divider::after {
-            content: "";
+        .alert.on {
+            display: flex;
+        }
+
+        .alert.ok {
+            background: #f0fdf4 !important;
+            border-color: #a7f3d0 !important;
+            border-left-color: #10B981 !important;
+            color: #065f46 !important;
+        }
+
+        .sbtn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #10B981, #059669);
+            color: #fff;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 15px;
+            font-weight: 700;
+            border: none;
+            border-radius: 11px;
+            cursor: pointer;
+            transition: transform 0.18s, box-shadow 0.18s;
+            box-shadow: 0 4px 14px rgba(16, 185, 129, 0.33);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .sbtn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 22px rgba(16, 185, 129, 0.42);
+        }
+
+        .sbtn:disabled {
+            opacity: 0.58;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .sep {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #94a3b8;
+            font-size: 12.5px;
+            margin: 20px 0;
+        }
+
+        .sep::before,
+        .sep::after {
+            content: '';
             flex: 1;
             height: 1px;
             background: #e2e8f0;
         }
 
-        .divider span {
-            padding: 0 16px;
-        }
-
-        .signup-text {
+        .btm {
             text-align: center;
-            font-size: 15px;
-            color: #4a5568;
+            font-size: 13.5px;
+            color: #64748b;
         }
 
-        .signup-text a {
-            color: #2563eb;
-            font-weight: 600;
+        .btm a {
+            color: #10B981;
+            font-weight: 700;
             text-decoration: none;
         }
 
-        .signup-text a:hover {
+        .btm a:hover {
             text-decoration: underline;
         }
 
-        @media (max-width: 480px) {
-            .login-box {
-                padding: 32px 24px;
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .sp {
+            width: 15px;
+            height: 15px;
+            border: 2.5px solid rgba(255, 255, 255, 0.3);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+            display: inline-block;
+            flex-shrink: 0;
+        }
+
+        /* Toasts */
+        #toasts {
+            position: fixed;
+            top: 16px;
+            right: 16px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            pointer-events: none;
+        }
+
+        .toast {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 12px 16px;
+            border-radius: 11px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 13.5px;
+            font-weight: 600;
+            max-width: 320px;
+            min-width: 220px;
+            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.11);
+            pointer-events: all;
+            transform: translateX(110%);
+            opacity: 0;
+            transition: transform 0.32s cubic-bezier(0.34, 1.5, 0.64, 1), opacity 0.28s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .toast.in {
+            transform: translateX(0);
+            opacity: 1;
+        }
+
+        .toast.out {
+            transform: translateX(110%);
+            opacity: 0;
+        }
+
+        .toast::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 3px;
+            animation: prog var(--d, 4s) linear forwards;
+        }
+
+        @keyframes prog {
+            from {
+                width: 100%
             }
 
-            .login-header h2 {
-                font-size: 24px;
+            to {
+                width: 0
             }
+        }
 
-            .logo-section h1 {
-                font-size: 28px;
-            }
+        .t-ok {
+            background: #f0fdf4;
+            border: 1.5px solid #a7f3d0;
+            color: #065f46;
+        }
+
+        .t-ok::after {
+            background: #10B981;
+        }
+
+        .t-er {
+            background: #fef2f2;
+            border: 1.5px solid #fecaca;
+            color: #dc2626;
+        }
+
+        .t-er::after {
+            background: #ef4444;
+        }
+
+        .t-ic {
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+
+        .t-bd {
+            flex: 1;
+        }
+
+        .t-tl {
+            font-size: 11.5px;
+            font-weight: 700;
+            margin-bottom: 2px;
+        }
+
+        .t-ms {
+            font-size: 12.5px;
+            font-weight: 500;
+            line-height: 1.4;
+        }
+
+        .t-cl {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #94a3b8;
+            font-size: 13px;
+            padding: 0;
         }
     </style>
 </head>
 
 <body>
 
-<div class="login-container">
-    
-    <div class="logo-section">
-        <h1>🎯 AI Placement</h1>
-        <p>Your intelligent career companion</p>
+    <div id="toasts"></div>
+
+    <!-- ══════════════════════════════════════════════════
+     OVERLAY — position:fixed on top of mainPage
+     Hiding this reveals the login form underneath
+══════════════════════════════════════════════════ -->
+    <div id="overlay">
+        <div class="ov-card">
+
+            <div class="ov-logo">🎯</div>
+            <div class="ov-brand">AI Placement</div>
+            <h1 class="ov-title">Welcome Back 👋</h1>
+            <p class="ov-sub">Sign in to your account or create a free account to get started with AI-powered career
+                tools.</p>
+
+            <div class="ov-choices">
+
+                <button class="ov-choice ov-signin" onclick="openLogin()">
+                    <div class="ch-ico">🔐</div>
+                    <div class="ch-lbl">Sign In</div>
+                    <div class="ch-hint">I have an account</div>
+                </button>
+
+                <button class="ov-choice ov-create" onclick="openSignup()">
+                    <div class="ch-ico">✨</div>
+                    <div class="ch-lbl">Create Account</div>
+                    <div class="ch-hint">New here? It's free</div>
+                </button>
+
+            </div>
+
+            <div class="ov-pills">
+                <div class="ov-pill">
+                    <div class="ov-dot"></div>AI Resume Analysis
+                </div>
+                <div class="ov-pill">
+                    <div class="ov-dot"></div>Job Matching
+                </div>
+                <div class="ov-pill">
+                    <div class="ov-dot"></div>Skill Gap Detection
+                </div>
+                <div class="ov-pill">
+                    <div class="ov-dot"></div>Interview Prep
+                </div>
+            </div>
+
+        </div>
     </div>
 
-    <div class="login-box">
+    <!-- ══════════════════════════════════════════════════
+     LOGIN FORM — always in DOM, revealed when overlay hides
+══════════════════════════════════════════════════ -->
+    <div id="mainPage">
 
-        <div class="login-header">
-            <h2>Welcome Back</h2>
-            <p>Enter your credentials to access your account</p>
+        <!-- Left green panel -->
+        <div class="lp">
+            <div class="lp-logo">
+                <div class="lp-logo-box">🎯</div>
+                <span>AI Placement</span>
+            </div>
+            <div class="lp-body">
+                <h2>Land your dream job with AI</h2>
+                <p>Smart resume analysis, personalized job matching, and real-time career insights — all in one place.
+                </p>
+                <div class="lp-feats">
+                    <div class="lp-feat">
+                        <div class="lp-chk">✓</div><span>AI-powered resume analysis</span>
+                    </div>
+                    <div class="lp-feat">
+                        <div class="lp-chk">✓</div><span>Personalized skill gap detection</span>
+                    </div>
+                    <div class="lp-feat">
+                        <div class="lp-chk">✓</div><span>Smart job matching engine</span>
+                    </div>
+                    <div class="lp-feat">
+                        <div class="lp-chk">✓</div><span>Interview preparation tools</span>
+                    </div>
+                </div>
+            </div>
+            <div class="lp-foot">© 2025 AI Placement. All rights reserved.</div>
         </div>
 
-        <form onsubmit="return false;">
-            <div class="input-group">
-                <label for="email">Email Address</label>
-                <input type="email" id="email" placeholder="you@example.com" autocomplete="email">
+        <!-- Right form panel -->
+        <div class="rp">
+            <div class="fw">
+
+                <div class="fb">
+                    <div class="fb-ico">🎯</div>
+                    <span>AI Placement</span>
+                </div>
+
+                <h1 class="fh">Welcome back</h1>
+                <p class="fs">Sign in to your account to continue</p>
+
+                <div class="alert" id="alertBox">
+                    <span id="alertIco">⚠️</span>
+                    <span id="alertMsg"></span>
+                </div>
+
+                <form id="loginForm" novalidate>
+
+                    <div class="field">
+                        <label for="email">Email address</label>
+                        <input type="email" id="email" placeholder="you@example.com" autocomplete="email" />
+                        <span class="ferr" id="emailErr"></span>
+                    </div>
+
+                    <div class="field">
+                        <label for="password">Password</label>
+                        <input type="password" id="password" placeholder="Enter your password"
+                            autocomplete="current-password" />
+                        <span class="ferr" id="passErr"></span>
+                    </div>
+
+                    <div class="frow">
+                        <span class="flnk" id="forgotBtn">Forgot password?</span>
+                    </div>
+
+                    <button type="submit" id="loginBtn" class="sbtn">
+                        <span id="btnLabel">Sign In</span>
+                        <span id="btnIcon">→</span>
+                    </button>
+
+                </form>
+
+                <div class="sep"><span>or</span></div>
+                <p class="btm">Don't have an account? <a href="signup.html">Create one free →</a></p>
+
             </div>
-
-            <div class="input-group">
-                <label for="password">Password</label>
-                <input type="password" id="password" placeholder="Enter your password" autocomplete="current-password">
-            </div>
-
-            <div class="forgot-password">
-                <a href="#">Forgot password?</a>
-            </div>
-
-            <button id="loginBtn" type="button">Sign In</button>
-        </form>
-
-        <div class="divider">
-            <span>or</span>
         </div>
 
-        <p class="signup-text">Don't have an account? <a href="/signup">Create account</a></p>
+    </div><!-- end mainPage -->
 
-    </div>
-</div>
-
-<script>
-    document.getElementById("loginBtn").addEventListener("click", async () => {
-
-        const email = document.getElementById("email").value.trim().toLowerCase();
-        const password = document.getElementById("password").value;
-        const loginBtn = document.getElementById("loginBtn");
-
-        if (!email || !password) {
-            alert("Please enter both email and password");
-            return;
+    <script>
+        /* ── OVERLAY HANDLERS ─────────────────────────────────────── */
+        function openLogin() {
+            document.getElementById('overlay').style.display = 'none';
+            /* mainPage is already visible behind the overlay — nothing else needed */
         }
 
-        // Disable button
-        loginBtn.disabled = true;
-        loginBtn.textContent = "Signing in...";
+        function openSignup() {
+            window.location.href = 'signup.html';
+        }
 
-        try {
-            console.log("Attempting login with:", email);
-            
-            const res = await fetch("http://localhost:5000/api/auth/login", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ email, password })
-            });
+        /* ── AUTO-SKIP OVERLAY if coming from landing page ─────────── */
+        if (new URLSearchParams(window.location.search).has('direct')) {
+            document.getElementById('overlay').style.display = 'none';
+        }
 
-            const data = await res.json();
-            console.log("Login response:", data);
+        /* ── ALREADY LOGGED IN ────────────────────────────────────── */
+        if (localStorage.getItem('token')) {
+            window.location.replace('dashboard.html');
+        }
 
-            if (res.ok && data.success) {
-                localStorage.setItem("user", JSON.stringify(data.user));
-                localStorage.setItem("token", data.token);
-                alert("Login successful!");
-                window.location.href = "/dashboard";
-            } else {
-                alert(data.message || "Login failed");
-                loginBtn.disabled = false;
-                loginBtn.textContent = "Sign In";
+        /* ── BACKEND URL ──────────────────────────────────────────── */
+        var API = (function () {
+            var l = window.location;
+            return l.port === '3000'
+                ? l.protocol + '//' + l.hostname + ':5000/api'
+                : l.protocol + '//' + l.hostname + (l.port ? ':' + l.port : '') + '/api';
+        })();
+
+        /* ── TOAST ────────────────────────────────────────────────── */
+        function toast(type, title, msg, ms) {
+            ms = ms || 4500;
+            var b = document.getElementById('toasts');
+            var t = document.createElement('div');
+            t.className = 'toast ' + (type === 'ok' ? 't-ok' : 't-er');
+            t.style.setProperty('--d', ms + 'ms');
+            t.innerHTML =
+                '<span class="t-ic">' + (type === 'ok' ? '✅' : '❌') + '</span>' +
+                '<div class="t-bd"><div class="t-tl">' + title + '</div><div class="t-ms">' + msg + '</div></div>' +
+                '<button class="t-cl" onclick="this.closest(\'.toast\').remove()">✕</button>';
+            b.appendChild(t);
+            requestAnimationFrame(function () { requestAnimationFrame(function () { t.classList.add('in'); }); });
+            setTimeout(function () { t.classList.add('out'); setTimeout(function () { t.remove(); }, 400); }, ms);
+        }
+
+        /* ── FIELD ERRORS ─────────────────────────────────────────── */
+        function setErr(fid, eid, msg) {
+            document.getElementById(fid).classList.toggle('err', !!msg);
+            document.getElementById(eid).textContent = msg || '';
+        }
+        function showAlert(msg, good) {
+            var b = document.getElementById('alertBox');
+            document.getElementById('alertIco').textContent = good ? '✅' : '⚠️';
+            document.getElementById('alertMsg').textContent = msg;
+            b.className = 'alert on' + (good ? ' ok' : '');
+        }
+        function hideAlert() { document.getElementById('alertBox').className = 'alert'; }
+
+        document.getElementById('email').addEventListener('input', function () {
+            setErr('email', 'emailErr', ''); hideAlert();
+        });
+        document.getElementById('password').addEventListener('input', function () {
+            setErr('password', 'passErr', ''); hideAlert();
+        });
+
+        /* ── SIGN IN ──────────────────────────────────────────────── */
+        document.getElementById('loginForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+            hideAlert();
+
+            var email = document.getElementById('email').value.trim().toLowerCase();
+            var password = document.getElementById('password').value;
+            var btn = document.getElementById('loginBtn');
+            var lbl = document.getElementById('btnLabel');
+            var ico = document.getElementById('btnIcon');
+
+            var ok = true;
+            if (!email) {
+                setErr('email', 'emailErr', 'Email address is required'); ok = false;
+            } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                setErr('email', 'emailErr', 'Please enter a valid email address'); ok = false;
             }
+            if (!password) {
+                setErr('password', 'passErr', 'Password is required'); ok = false;
+            } else if (password.length < 6) {
+                setErr('password', 'passErr', 'Password must be at least 6 characters'); ok = false;
+            }
+            if (!ok) return;
 
-        } catch (err) {
-            alert("Server Error: " + err.message);
-            console.error(err);
-            loginBtn.disabled = false;
-            loginBtn.textContent = "Sign In";
-        }
-    });
+            btn.disabled = true;
+            lbl.textContent = 'Signing in…';
+            ico.innerHTML = '<span class="sp"></span>';
 
-    // Allow Enter key to submit
-    document.getElementById("password").addEventListener("keypress", (e) => {
-        if (e.key === "Enter") {
-            document.getElementById("loginBtn").click();
-        }
-    });
-</script>
+            try {
+                var res = await fetch(API + '/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email: email, password: password })
+                });
+                var data = await res.json();
+
+                if (!res.ok) {
+                    showAlert(data.message || 'Login failed. Please check your credentials.');
+                    btn.disabled = false; lbl.textContent = 'Sign In'; ico.textContent = '→';
+                    return;
+                }
+
+                localStorage.setItem('token', data.token);
+                localStorage.setItem('user', JSON.stringify(data.user));
+                showAlert('Welcome back, ' + data.user.name.split(' ')[0] + '! Redirecting…', true);
+                toast('ok', 'Login Successful', 'Welcome back, ' + data.user.name.split(' ')[0] + '! 👋');
+                setTimeout(function () { window.location.href = 'dashboard.html'; }, 900);
+
+            } catch (_) {
+                showAlert('Cannot connect to server. Make sure the backend is running.');
+                btn.disabled = false; lbl.textContent = 'Sign In'; ico.textContent = '→';
+            }
+        });
+
+        /* ── FORGOT PASSWORD ──────────────────────────────────────── */
+        document.getElementById('forgotBtn').addEventListener('click', async function () {
+            var email = document.getElementById('email').value.trim().toLowerCase();
+            if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                setErr('email', 'emailErr', 'Enter your email above first, then click Forgot password');
+                document.getElementById('email').focus();
+                return;
+            }
+            try {
+                await fetch(API + '/auth/forgot-password', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email: email })
+                });
+                toast('ok', 'Email Sent', 'If that email is registered, a reset link has been sent.');
+            } catch (_) {
+                toast('err', 'Error', 'Could not send reset email. Check your connection.');
+            }
+        });
+    </script>
 
 </body>
+
 </html>
